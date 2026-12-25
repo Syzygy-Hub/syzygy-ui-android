@@ -3,9 +3,14 @@ on:
   push:
     branches: ['**']
     tags-ignore: ['*']
+
+permissions:
+  contents: read
+
 jobs:
   ci:
     uses: Syzygy-Hub/.github/.github/workflows/android-ci.yml@main
     with:
       java_version: '17'
       coverage: false
+      instrumented_tests: true

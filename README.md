@@ -282,4 +282,4 @@ Follow semver: `{major}.{minor}.{patch}`
 - Major: `2.0.0` — breaking changes
 
 ## License
-MIT
+MIT © [Ayush Kumar Sethi](https://github.com/aks5686). See [LICENSE](LICENSE).
