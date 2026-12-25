@@ -12,8 +12,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.syzygyhub.ui.android.theme.LocalSyzygyTheme
 import com.syzygyhub.ui.android.theme.SyzygyTheme
+import com.syzygyhub.ui.android.theme.Themed
 import com.syzygyhub.ui.android.tokens.AppTypography.caption
 
 private val MinTouchTarget = 48.dp
@@ -26,37 +26,39 @@ fun TextInput(
     modifier: Modifier = Modifier,
     errorMessage: String? = null,
     enabled: Boolean = true,
-    contentDescription: String = label,
+    contentDescription: String? = null,
     maxLength: Int? = null,
     theme: SyzygyTheme? = null,
 ) {
-    val theme = theme ?: LocalSyzygyTheme.current
-    Column(modifier = modifier) {
-        OutlinedTextField(
-            value = value,
-            onValueChange = onValueChange,
-            label = { Text(label) },
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .defaultMinSize(minHeight = MinTouchTarget)
-                    .semantics { this.contentDescription = contentDescription },
-            enabled = enabled,
-            isError = errorMessage != null,
-            supportingText = errorMessage?.let { { Text(it) } },
-            singleLine = true,
-        )
-        if (maxLength != null) {
-            Text(
-                text = "${value.length}/$maxLength",
-                style = MaterialTheme.typography.caption,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+    Themed(theme) { theme ->
+        Column(modifier = modifier) {
+            OutlinedTextField(
+                value = value,
+                onValueChange = onValueChange,
+                label = { Text(label) },
                 modifier =
                     Modifier
                         .fillMaxWidth()
-                        .semantics { this.contentDescription = "${value.length} of $maxLength characters" },
-                textAlign = TextAlign.End,
+                        .defaultMinSize(minHeight = MinTouchTarget)
+                        .semantics { contentDescription?.let { this.contentDescription = it } },
+                enabled = enabled,
+                isError = errorMessage != null,
+                supportingText = errorMessage?.let { { Text(it) } },
+                singleLine = true,
             )
+            if (maxLength != null) {
+                val characterCount = theme.strings.characterCount(value.length, maxLength)
+                Text(
+                    text = "${value.length}/$maxLength",
+                    style = MaterialTheme.typography.caption,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .semantics { this.contentDescription = characterCount },
+                    textAlign = TextAlign.End,
+                )
+            }
         }
     }
 }

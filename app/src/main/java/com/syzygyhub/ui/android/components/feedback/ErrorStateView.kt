@@ -17,8 +17,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.syzygyhub.ui.android.components.buttons.PrimaryButton
-import com.syzygyhub.ui.android.theme.LocalSyzygyTheme
 import com.syzygyhub.ui.android.theme.SyzygyTheme
+import com.syzygyhub.ui.android.theme.Themed
 
 /**
  * An icon, title, subtitle, and retry action for error states. Mirrors
@@ -32,30 +32,31 @@ fun ErrorStateView(
     onRetryClick: () -> Unit,
     modifier: Modifier = Modifier,
     icon: ImageVector = Icons.Filled.ErrorOutline,
-    retryLabel: String = "Retry",
+    retryLabel: String? = null,
     theme: SyzygyTheme? = null,
 ) {
-    val theme = theme ?: LocalSyzygyTheme.current
-    Column(
-        modifier =
-            modifier
-                .fillMaxWidth()
-                .padding(theme.spacing.lg),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(theme.spacing.sm),
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.error,
-            modifier = Modifier.size(48.dp),
-        )
-        Text(text = title, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
-        Text(text = subtitle, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
-        PrimaryButton(
-            text = retryLabel,
-            onClick = onRetryClick,
-            modifier = Modifier.padding(top = theme.spacing.sm),
-        )
+    Themed(theme) { theme ->
+        Column(
+            modifier =
+                modifier
+                    .fillMaxWidth()
+                    .padding(theme.spacing.lg),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(theme.spacing.sm),
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.error,
+                modifier = Modifier.size(48.dp),
+            )
+            Text(text = title, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
+            Text(text = subtitle, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
+            PrimaryButton(
+                text = retryLabel ?: theme.strings.retry,
+                onClick = onRetryClick,
+                modifier = Modifier.padding(top = theme.spacing.sm),
+            )
+        }
     }
 }

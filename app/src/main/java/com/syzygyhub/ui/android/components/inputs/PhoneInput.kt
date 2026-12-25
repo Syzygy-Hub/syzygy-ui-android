@@ -19,12 +19,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.contentType
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import com.syzygyhub.ui.android.theme.LocalSyzygyTheme
 import com.syzygyhub.ui.android.theme.SyzygyTheme
+import com.syzygyhub.ui.android.theme.Themed
 
 /** A single selectable country/dial-code entry for [PhoneInput]. */
 data class PhoneCountry(
@@ -61,10 +63,9 @@ val DefaultPhoneCountries =
 
 /**
  * A phone number text field with a tappable country-code prefix selector
- * (flag emoji + dial code) and a numeric keyboard. Exposes both a
- * [onFormattedChange] display string (`"{dialCode} {rawDigits}"`) and an
- * [onValueChange] digits-only raw number, so consumers can persist/validate
- * the raw value while displaying the formatted one.
+ * (flag emoji + dial code) and a phone keyboard. [onValueChange] receives the number as cleaned by
+ * [sanitizePhoneNumber] (empty when cleared). [onFormattedChange] receives `"{dialCode} {number}"`,
+ * the number itself when it already starts with "+", or an empty string.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -74,58 +75,69 @@ fun PhoneInput(
     onCountryChange: (PhoneCountry) -> Unit,
     onValueChange: (String) -> Unit,
     modifier: Modifier = Modifier,
-    label: String = "Phone number",
+    label: String? = null,
     countries: List<PhoneCountry> = DefaultPhoneCountries,
     onFormattedChange: ((String) -> Unit)? = null,
     theme: SyzygyTheme? = null,
 ) {
-    val theme = theme ?: LocalSyzygyTheme.current
-    var expanded by remember { mutableStateOf(false) }
+    Themed(theme) { theme ->
+        var expanded by remember { mutableStateOf(false) }
+        val description = theme.strings.countryCode(country.name, country.dialCode)
 
-    Row(modifier = modifier.fillMaxWidth()) {
-        ExposedDropdownMenuBox(
-            expanded = expanded,
-            onExpandedChange = { expanded = it },
-            modifier = Modifier.width(112.dp),
-        ) {
-            OutlinedTextField(
-                value = "${country.flagEmoji} ${country.dialCode}",
-                onValueChange = {},
-                readOnly = true,
-                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
-                modifier =
-                    Modifier
-                        .width(112.dp)
-                        .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
-                        .semantics { contentDescription = "Country code, ${country.name} ${country.dialCode}" },
-            )
-            ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-                countries.forEach { entry ->
-                    DropdownMenuItem(
-                        text = { Text("${entry.flagEmoji} ${entry.name} (${entry.dialCode})") },
-                        onClick = {
-                            onCountryChange(entry)
-                            expanded = false
-                        },
-                    )
+        Row(modifier = modifier.fillMaxWidth()) {
+            ExposedDropdownMenuBox(
+                expanded = expanded,
+                onExpandedChange = { expanded = it },
+                // The number field reserves 8dp above its outline for the label; match it.
+                modifier = Modifier.padding(top = 8.dp).width(128.dp),
+            ) {
+                OutlinedTextField(
+                    value = "${country.flagEmoji} ${country.dialCode}",
+                    onValueChange = {},
+                    readOnly = true,
+                    singleLine = true,
+                    trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
+                    modifier =
+                        Modifier
+                            .width(128.dp)
+                            .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
+                            .semantics { contentDescription = description },
+                )
+                ExposedDropdownMenu(
+                    expanded = expanded,
+                    onDismissRequest = { expanded = false },
+                    matchAnchorWidth = false,
+                ) {
+                    countries.forEach { entry ->
+                        DropdownMenuItem(
+                            text = { Text("${entry.flagEmoji} ${entry.name} (${entry.dialCode})") },
+                            onClick = {
+                                onCountryChange(entry)
+                                expanded = false
+                            },
+                        )
+                    }
                 }
             }
+            OutlinedTextField(
+                value = rawNumber,
+                onValueChange = { typed ->
+                    val number = sanitizePhoneNumber(typed)
+                    onValueChange(number)
+                    onFormattedChange?.invoke(
+                        if (number.isEmpty() || number.startsWith("+")) number else "${country.dialCode} $number",
+                    )
+                },
+                label = { Text(label ?: theme.strings.phoneNumber) },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+                modifier =
+                    Modifier
+                        .weight(1f)
+                        .defaultMinSize(minHeight = 48.dp)
+                        .padding(start = 8.dp)
+                        .semantics { contentType = ContentType.PhoneNumber },
+            )
         }
-        OutlinedTextField(
-            value = rawNumber,
-            onValueChange = { newValue ->
-                val digitsOnly = newValue.filter { it.isDigit() }
-                onValueChange(digitsOnly)
-                onFormattedChange?.invoke("${country.dialCode} $digitsOnly")
-            },
-            label = { Text(label) },
-            singleLine = true,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
-            modifier =
-                Modifier
-                    .weight(1f)
-                    .defaultMinSize(minHeight = 48.dp)
-                    .padding(start = 8.dp),
-        )
     }
 }

@@ -3,8 +3,8 @@ package com.syzygyhub.ui.android.components.layout
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import com.syzygyhub.ui.android.theme.LocalSyzygyTheme
 import com.syzygyhub.ui.android.theme.SyzygyTheme
+import com.syzygyhub.ui.android.theme.Themed
 
 /**
  * A small opinionated wrapper demonstrating `LazyColumn`'s native `stickyHeader { }`
@@ -17,9 +17,10 @@ fun StickyHeader(
     theme: SyzygyTheme? = null,
     content: @Composable () -> Unit,
 ) {
-    val theme = theme ?: LocalSyzygyTheme.current
-    LazyColumn(modifier = modifier) {
-        stickyHeader { header() }
-        item { content() }
+    Themed(theme) { _ ->
+        LazyColumn(modifier = modifier) {
+            stickyHeader { header() }
+            item { content() }
+        }
     }
 }

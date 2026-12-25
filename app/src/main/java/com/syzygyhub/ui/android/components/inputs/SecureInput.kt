@@ -23,8 +23,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
-import com.syzygyhub.ui.android.theme.LocalSyzygyTheme
 import com.syzygyhub.ui.android.theme.SyzygyTheme
+import com.syzygyhub.ui.android.theme.Themed
 
 private val MinTouchTarget = 48.dp
 
@@ -36,40 +36,38 @@ fun SecureInput(
     modifier: Modifier = Modifier,
     errorMessage: String? = null,
     enabled: Boolean = true,
-    contentDescription: String = label,
+    contentDescription: String? = null,
     theme: SyzygyTheme? = null,
 ) {
-    val theme = theme ?: LocalSyzygyTheme.current
-    var isVisible by remember { mutableStateOf(false) }
+    Themed(theme) { theme ->
+        var isVisible by remember { mutableStateOf(false) }
 
-    Column(modifier = modifier) {
-        OutlinedTextField(
-            value = value,
-            onValueChange = onValueChange,
-            label = { Text(label) },
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .defaultMinSize(minHeight = MinTouchTarget)
-                    .semantics { this.contentDescription = contentDescription },
-            enabled = enabled,
-            isError = errorMessage != null,
-            supportingText = errorMessage?.let { { Text(it) } },
-            singleLine = true,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-            visualTransformation = if (isVisible) VisualTransformation.None else PasswordVisualTransformation(),
-            trailingIcon = {
-                val description = if (isVisible) "Hide password" else "Show password"
-                IconButton(
-                    onClick = { isVisible = !isVisible },
-                    modifier = Modifier.semantics { this.contentDescription = description },
-                ) {
-                    Icon(
-                        imageVector = if (isVisible) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
-                        contentDescription = description,
-                    )
-                }
-            },
-        )
+        Column(modifier = modifier) {
+            OutlinedTextField(
+                value = value,
+                onValueChange = onValueChange,
+                label = { Text(label) },
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .defaultMinSize(minHeight = MinTouchTarget)
+                        .semantics { contentDescription?.let { this.contentDescription = it } },
+                enabled = enabled,
+                isError = errorMessage != null,
+                supportingText = errorMessage?.let { { Text(it) } },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                visualTransformation = if (isVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                trailingIcon = {
+                    val toggle = if (isVisible) theme.strings.hidePassword else theme.strings.showPassword
+                    IconButton(onClick = { isVisible = !isVisible }) {
+                        Icon(
+                            imageVector = if (isVisible) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
+                            contentDescription = toggle,
+                        )
+                    }
+                },
+            )
+        }
     }
 }

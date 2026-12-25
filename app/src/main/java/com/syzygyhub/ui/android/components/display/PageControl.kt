@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -14,8 +13,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import com.syzygyhub.ui.android.theme.LocalSyzygyTheme
 import com.syzygyhub.ui.android.theme.SyzygyTheme
+import com.syzygyhub.ui.android.theme.Themed
 
 private val DotSize = 8.dp
 
@@ -31,24 +30,28 @@ fun PageControl(
     pageCount: Int,
     currentPage: Int,
     modifier: Modifier = Modifier,
-    activeColor: Color = MaterialTheme.colorScheme.primary,
-    inactiveColor: Color = MaterialTheme.colorScheme.surfaceVariant,
+    activeColor: Color? = null,
+    inactiveColor: Color? = null,
     theme: SyzygyTheme? = null,
 ) {
-    val theme = theme ?: LocalSyzygyTheme.current
-    Row(
-        modifier = modifier.semantics { contentDescription = "Page ${currentPage + 1} of $pageCount" },
-    ) {
-        repeat(pageCount) { index ->
-            Box(
-                modifier =
-                    Modifier
-                        .size(DotSize)
-                        .clip(CircleShape)
-                        .background(if (index == currentPage) activeColor else inactiveColor),
-            )
-            if (index != pageCount - 1) {
-                Spacer(modifier = Modifier.size(theme.spacing.xxs))
+    Themed(theme) { theme ->
+        val active = activeColor ?: theme.colors.primary
+        val inactive = inactiveColor ?: theme.colors.border
+        val description = theme.strings.page(currentPage + 1, pageCount)
+        Row(
+            modifier = modifier.semantics { contentDescription = description },
+        ) {
+            repeat(pageCount) { index ->
+                Box(
+                    modifier =
+                        Modifier
+                            .size(DotSize)
+                            .clip(CircleShape)
+                            .background(if (index == currentPage) active else inactive),
+                )
+                if (index != pageCount - 1) {
+                    Spacer(modifier = Modifier.size(theme.spacing.xxs))
+                }
             }
         }
     }

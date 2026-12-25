@@ -11,9 +11,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
-import com.syzygyhub.ui.android.theme.LocalSyzygyTheme
 import com.syzygyhub.ui.android.theme.SyzygyTheme
+import com.syzygyhub.ui.android.theme.Themed
 import com.syzygyhub.ui.android.tokens.BorderWidth
 
 /**
@@ -28,47 +30,53 @@ fun StepIndicator(
     modifier: Modifier = Modifier,
     theme: SyzygyTheme? = null,
 ) {
-    val theme = theme ?: LocalSyzygyTheme.current
-    Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
-        steps.forEachIndexed { index, _ ->
-            val completed = index < currentStep
-            val active = index == currentStep
+    Themed(theme) { theme ->
+        val current = currentStep.coerceIn(0, maxOf(0, steps.lastIndex))
+        val description = theme.strings.step(current + 1, steps.size, steps.getOrElse(current) { "" })
+        Row(
+            modifier = modifier.clearAndSetSemantics { contentDescription = description },
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            steps.forEachIndexed { index, _ ->
+                val completed = index < currentStep
+                val active = index == currentStep
 
-            Box(
-                modifier =
-                    Modifier
-                        .size(if (active) 16.dp else 12.dp)
-                        .clip(CircleShape)
-                        .then(
-                            when {
-                                completed ->
-                                    Modifier.background(theme.colors.primary)
-                                active ->
-                                    Modifier.border(
-                                        BorderWidth.thick,
-                                        theme.colors.primary,
-                                        CircleShape,
-                                    )
-                                else ->
-                                    Modifier.background(theme.colors.surfaceSecondary)
-                            },
-                        ),
-            )
-
-            if (index != steps.lastIndex) {
                 Box(
                     modifier =
                         Modifier
-                            .weight(1f)
-                            .height(BorderWidth.thick)
-                            .background(
-                                if (completed) {
-                                    theme.colors.primary
-                                } else {
-                                    theme.colors.border
+                            .size(if (active) 16.dp else 12.dp)
+                            .clip(CircleShape)
+                            .then(
+                                when {
+                                    completed ->
+                                        Modifier.background(theme.colors.primary)
+                                    active ->
+                                        Modifier.border(
+                                            BorderWidth.thick,
+                                            theme.colors.primary,
+                                            CircleShape,
+                                        )
+                                    else ->
+                                        Modifier.background(theme.colors.border)
                                 },
                             ),
                 )
+
+                if (index != steps.lastIndex) {
+                    Box(
+                        modifier =
+                            Modifier
+                                .weight(1f)
+                                .height(BorderWidth.thick)
+                                .background(
+                                    if (completed) {
+                                        theme.colors.primary
+                                    } else {
+                                        theme.colors.border
+                                    },
+                                ),
+                    )
+                }
             }
         }
     }

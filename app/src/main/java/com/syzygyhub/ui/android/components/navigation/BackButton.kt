@@ -8,8 +8,8 @@ import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.syzygyhub.ui.android.theme.LocalSyzygyTheme
 import com.syzygyhub.ui.android.theme.SyzygyTheme
+import com.syzygyhub.ui.android.theme.Themed
 
 private val MinTouchTarget = 48.dp
 
@@ -17,17 +17,18 @@ private val MinTouchTarget = 48.dp
 fun BackButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    contentDescription: String = "Navigate back",
+    contentDescription: String? = null,
     theme: SyzygyTheme? = null,
 ) {
-    val theme = theme ?: LocalSyzygyTheme.current
-    IconButton(
-        onClick = onClick,
-        modifier = modifier.size(MinTouchTarget),
-    ) {
-        Icon(
-            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-            contentDescription = contentDescription,
-        )
+    Themed(theme) { theme ->
+        IconButton(
+            onClick = onClick,
+            modifier = modifier.size(MinTouchTarget),
+        ) {
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                contentDescription = contentDescription ?: theme.strings.navigateBack,
+            )
+        }
     }
 }

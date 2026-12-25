@@ -21,9 +21,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import com.syzygyhub.ui.android.theme.LocalSyzygyTheme
 import com.syzygyhub.ui.android.theme.SyzygyTheme
+import com.syzygyhub.ui.android.theme.Themed
 
 /** Which side of a [Timeline] entry's dot/icon its content is anchored to. */
 enum class TimelineItemAlignment { LEADING, TRAILING }
@@ -46,7 +47,7 @@ private val LineSegmentHeight = 24.dp
  * line, a title, optional subtitle, and optional timestamp. Also known as
  * ActivityFeed. The connecting line is drawn as fixed-height spacer segments
  * between dots rather than a precisely-measured `Canvas` path — simpler, and
- * sufficient since rows are already uniformly spaced by [Spacing.sm].
+ * sufficient since rows are already uniformly spaced.
  */
 @Composable
 fun Timeline(
@@ -55,79 +56,80 @@ fun Timeline(
     alignment: TimelineItemAlignment = TimelineItemAlignment.LEADING,
     theme: SyzygyTheme? = null,
 ) {
-    val theme = theme ?: LocalSyzygyTheme.current
-    Column(modifier = modifier) {
-        items.forEachIndexed { index, item ->
-            Row(
-                horizontalArrangement =
-                    if (alignment == TimelineItemAlignment.LEADING) Arrangement.Start else Arrangement.End,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                val dotAndContent =
-                    @Composable {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            val dotColor = item.dotColor ?: MaterialTheme.colorScheme.primary
-                            if (item.icon != null) {
-                                Box(
-                                    modifier =
-                                        Modifier
-                                            .size(IconDotSize)
-                                            .clip(CircleShape)
-                                            .background(dotColor),
-                                    contentAlignment = Alignment.Center,
-                                ) {
-                                    Icon(
-                                        imageVector = item.icon,
-                                        contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.onPrimary,
-                                        modifier = Modifier.size(theme.spacing.md),
+    Themed(theme) { theme ->
+        Column(modifier = modifier) {
+            items.forEachIndexed { index, item ->
+                Row(
+                    horizontalArrangement =
+                        if (alignment == TimelineItemAlignment.LEADING) Arrangement.Start else Arrangement.End,
+                    modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) {},
+                ) {
+                    val dotAndContent =
+                        @Composable {
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                val dotColor = item.dotColor ?: MaterialTheme.colorScheme.primary
+                                if (item.icon != null) {
+                                    Box(
+                                        modifier =
+                                            Modifier
+                                                .size(IconDotSize)
+                                                .clip(CircleShape)
+                                                .background(dotColor),
+                                        contentAlignment = Alignment.Center,
+                                    ) {
+                                        Icon(
+                                            imageVector = item.icon,
+                                            contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.onPrimary,
+                                            modifier = Modifier.size(theme.spacing.md),
+                                        )
+                                    }
+                                } else {
+                                    Box(
+                                        modifier =
+                                            Modifier
+                                                .size(DotSize)
+                                                .clip(CircleShape)
+                                                .background(dotColor),
                                     )
                                 }
-                            } else {
-                                Box(
-                                    modifier =
-                                        Modifier
-                                            .size(DotSize)
-                                            .clip(CircleShape)
-                                            .background(dotColor),
-                                )
-                            }
-                            if (index != items.lastIndex) {
-                                Spacer(
-                                    modifier =
-                                        Modifier
-                                            .width(2.dp)
-                                            .height(LineSegmentHeight)
-                                            .background(MaterialTheme.colorScheme.outlineVariant),
-                                )
+                                if (index != items.lastIndex) {
+                                    Spacer(
+                                        modifier =
+                                            Modifier
+                                                .width(2.dp)
+                                                .height(LineSegmentHeight)
+                                                .background(MaterialTheme.colorScheme.outlineVariant),
+                                    )
+                                }
                             }
                         }
-                    }
-                val textContent =
-                    @Composable {
-                        Column(modifier = Modifier.padding(bottom = theme.spacing.md)) {
-                            Text(text = item.title, style = MaterialTheme.typography.titleMedium)
-                            if (item.subtitle != null) {
-                                Text(text = item.subtitle, style = MaterialTheme.typography.bodyMedium)
-                            }
-                            if (item.timestamp != null) {
-                                Text(
-                                    text = item.timestamp,
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
+                    val textContent =
+                        @Composable {
+                            Column(modifier = Modifier.padding(bottom = theme.spacing.md)) {
+                                Text(text = item.title, style = MaterialTheme.typography.titleMedium)
+                                if (item.subtitle != null) {
+                                    Text(text = item.subtitle, style = MaterialTheme.typography.bodyMedium)
+                                }
+                                if (item.timestamp != null) {
+                                    Text(
+                                        text = item.timestamp,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
                             }
                         }
-                    }
 
-                if (alignment == TimelineItemAlignment.LEADING) {
-                    dotAndContent()
-                    Spacer(modifier = Modifier.width(theme.spacing.sm))
-                    textContent()
-                } else {
-                    textContent()
-                    Spacer(modifier = Modifier.width(theme.spacing.sm))
-                    dotAndContent()
+                    if (alignment == TimelineItemAlignment.LEADING) {
+                        dotAndContent()
+                        Spacer(modifier = Modifier.width(theme.spacing.sm))
+                        textContent()
+                    } else {
+                        textContent()
+                        Spacer(modifier = Modifier.width(theme.spacing.sm))
+                        dotAndContent()
+                    }
                 }
             }
         }

@@ -19,6 +19,20 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    testOptions {
+        unitTests {
+            // Robolectric needs merged resources to run the Compose tests on the JVM.
+            isIncludeAndroidResources = true
+            all {
+                // Snapshot tests compare against src/test/snapshots; record with -Proborazzi.record.
+                val record = providers.gradleProperty("roborazzi.record").isPresent
+                it.systemProperty("roborazzi.test.record", record.toString())
+                it.systemProperty("roborazzi.test.verify", (!record).toString())
+                it.maxHeapSize = "2g"
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
@@ -39,7 +53,6 @@ android {
 }
 
 dependencies {
-    api("com.github.Syzygy-Hub:syzygy-foundation-android:3.0.0")
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.compose.material.icons.extended)
@@ -50,6 +63,12 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(platform(libs.androidx.compose.bom))
+    testImplementation(libs.androidx.compose.ui.test.junit4)
+    testImplementation(libs.androidx.junit)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.roborazzi)
+    testImplementation(libs.roborazzi.compose)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.espresso.core)
@@ -62,10 +81,19 @@ afterEvaluate {
     publishing {
         publications {
             create<MavenPublication>("release") {
+                pom {
+                    developers {
+                        developer {
+                            id.set("aks5686")
+                            name.set("Ayush Kumar Sethi")
+                            url.set("https://github.com/aks5686")
+                        }
+                    }
+                }
                 from(components["release"])
                 groupId = "com.github.Syzygy-Hub"
                 artifactId = "syzygy-ui-android"
-                version = "3.0.0"
+                version = "3.5.0"
             }
         }
     }
@@ -95,7 +123,7 @@ afterEvaluate {
 val ktlintCli = configurations.register("ktlintCli") { }
 
 dependencies {
-    add(ktlintCli.name, "com.pinterest.ktlint:ktlint-cli:1.5.0")
+    add(ktlintCli.name, libs.ktlint.cli)
 }
 
 val ktlintCheckSources =
@@ -107,8 +135,8 @@ val ktlintCheckSources =
         mainClass.set("com.pinterest.ktlint.Main")
         // No explicit --editorconfig: ktlint walks up from each linted file's
         // directory to find the nearest .editorconfig (standard EditorConfig
-        // resolution), so a repo-root .editorconfig (as fetched from
-        // syzygy-lint-config in CI) is picked up automatically.
+        // resolution), so the repo-root .editorconfig (shared source:
+        // Syzygy-Hub/.github/engineering/tooling/android) is picked up automatically.
         args = listOf("src/**/*.kt")
         workingDir = project.projectDir
     }

@@ -2,6 +2,7 @@ package com.syzygyhub.ui.android.theme
 
 /**
  * Root theme object. Provide with [SyzygyThemeProvider]; access via [LocalSyzygyTheme].
+ * Use `copy(...)` to derive a modified theme.
  */
 data class SyzygyTheme(
     val colors: SyzygyColors,
@@ -10,6 +11,7 @@ data class SyzygyTheme(
     val spacing: SyzygySpacing,
     val elevation: SyzygyElevation,
     val animation: SyzygyAnimation,
+    val strings: SyzygyStrings = SyzygyStrings(),
 ) {
     companion object {
         val default =

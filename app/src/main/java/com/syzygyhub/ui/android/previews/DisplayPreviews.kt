@@ -24,7 +24,6 @@ import com.syzygyhub.ui.android.components.display.DividerLine
 import com.syzygyhub.ui.android.components.display.LazyImageView
 import com.syzygyhub.ui.android.components.display.ListRow
 import com.syzygyhub.ui.android.components.display.PageControl
-import com.syzygyhub.ui.android.components.display.RatingInput
 import com.syzygyhub.ui.android.components.display.SectionHeader
 import com.syzygyhub.ui.android.components.display.StarRatingView
 import com.syzygyhub.ui.android.components.display.StatsCard
@@ -64,7 +63,7 @@ private fun DisplayPreviews() {
             LazyImageView(url = null, modifier = Modifier.size(80.dp))
             AvatarGroup(avatars = listOf("AK", "BC", "DE", "FG", "HI"), max = 3)
             StatsCard(label = "Revenue", value = "$12.4k", trend = Trend.UP, trendValue = "+12%")
-            RatingInput(rating = 3, onRatingChange = {})
+            StarRatingView(rating = 3, onRatingChanged = {})
             PageControl(pageCount = 4, currentPage = 1)
             Accordion(
                 sections =

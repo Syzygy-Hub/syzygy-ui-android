@@ -3,6 +3,7 @@ package com.syzygyhub.ui.android.components.feedback
 import android.annotation.SuppressLint
 import android.net.ConnectivityManager
 import android.net.Network
+import android.net.NetworkCapabilities
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
@@ -13,105 +14,98 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.produceState
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import com.syzygyhub.ui.android.theme.LocalSyzygyTheme
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import com.syzygyhub.ui.android.theme.SyzygyTheme
-import com.syzygyhub.ui.android.tokens.Colors
+import com.syzygyhub.ui.android.theme.Themed
 
 /** Where a [NetworkStatusBanner] anchors within its container. */
 enum class NetworkBannerAlignment { TOP, BOTTOM }
 
+/** Whether the default network can reach the internet right now. No active network means offline. */
+@SuppressLint("MissingPermission")
+private fun ConnectivityManager.isOnline(): Boolean =
+    activeNetwork
+        ?.let { getNetworkCapabilities(it) }
+        ?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true
+
 /**
- * Observes device connectivity via a Compose-idiomatic
- * [produceState]-based (DisposableEffect-style `awaitDispose`) wrapper around Android's
- * `ConnectivityManager.NetworkCallback`, registered through
- * `context.getSystemService(ConnectivityManager::class.java)` — first-party
- * Android SDK, no third-party dependency. `true` means online.
+ * Observes connectivity with `ConnectivityManager.NetworkCallback`. The library's manifest declares
+ * `ACCESS_NETWORK_STATE`. The first value is read synchronously, so launching offline shows offline.
  */
+@SuppressLint("MissingPermission")
 @Composable
 private fun rememberIsOnline(): Boolean {
     val context = LocalContext.current
-    val isOnline by produceState(initialValue = true, context) {
-        val connectivityManager = context.getSystemService(ConnectivityManager::class.java)
-
-        // ACCESS_NETWORK_STATE permission is required by consuming apps — not declared here as this is a library module.
-        @SuppressLint("MissingPermission")
-        val activeNetwork = connectivityManager?.activeNetwork
-
-        // ACCESS_NETWORK_STATE permission is required by consuming apps — not declared here as this is a library module.
-        @SuppressLint("MissingPermission")
-        val capabilities = activeNetwork?.let { connectivityManager.getNetworkCapabilities(it) }
-        value = capabilities?.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET) ?: true
-
+    val manager = remember(context) { context.getSystemService(ConnectivityManager::class.java) }
+    var isOnline by remember(manager) { mutableStateOf(manager?.isOnline() ?: true) }
+    DisposableEffect(manager) {
         val callback =
             object : ConnectivityManager.NetworkCallback() {
                 override fun onAvailable(network: Network) {
-                    value = true
+                    isOnline = true
                 }
 
                 override fun onLost(network: Network) {
-                    value = false
+                    isOnline = false
                 }
 
                 override fun onCapabilitiesChanged(
                     network: Network,
-                    networkCapabilities: android.net.NetworkCapabilities,
+                    networkCapabilities: NetworkCapabilities,
                 ) {
-                    value = networkCapabilities.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET)
+                    isOnline = networkCapabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
                 }
             }
-
-        // ACCESS_NETWORK_STATE permission is required by consuming apps — not declared here as this is a library module.
-        @SuppressLint("MissingPermission")
-        val registration = connectivityManager?.registerDefaultNetworkCallback(callback)
-        awaitDispose { connectivityManager?.unregisterNetworkCallback(callback) }
+        manager?.registerDefaultNetworkCallback(callback)
+        onDispose { manager?.unregisterNetworkCallback(callback) }
     }
     return isOnline
 }
 
 /**
- * A top- or bottom-anchored banner reading "No internet connection",
- * appearing automatically when the device goes offline and auto-dismissing
- * once connectivity returns (see [rememberIsOnline]). [manualOverride] can
- * force-show (`true`) or force-hide (`false`) the banner regardless of the
- * actual network state — pass `null` (the default) to defer to real
- * connectivity.
+ * A top- or bottom-anchored banner shown while the device is offline. Pass [isOnline] to drive it
+ * from your own network state; `null` (the default) uses the device's connectivity.
  */
 @Composable
 fun NetworkStatusBanner(
     modifier: Modifier = Modifier,
     alignment: NetworkBannerAlignment = NetworkBannerAlignment.TOP,
-    manualOverride: Boolean? = null,
-    message: String = "No internet connection",
+    isOnline: Boolean? = null,
+    message: String? = null,
     theme: SyzygyTheme? = null,
 ) {
-    val theme = theme ?: LocalSyzygyTheme.current
-    val isOnline = rememberIsOnline()
-    val isVisible = manualOverride?.let { !it } ?: !isOnline
+    Themed(theme) { theme ->
+        val online = isOnline ?: rememberIsOnline()
 
-    AnimatedVisibility(
-        visible = isVisible,
-        enter = slideInVertically { if (alignment == NetworkBannerAlignment.TOP) -it else it },
-        exit = slideOutVertically { if (alignment == NetworkBannerAlignment.TOP) -it else it },
-        modifier = modifier,
-    ) {
-        with(Colors) {
+        AnimatedVisibility(
+            visible = !online,
+            enter = slideInVertically { if (alignment == NetworkBannerAlignment.TOP) -it else it },
+            exit = slideOutVertically { if (alignment == NetworkBannerAlignment.TOP) -it else it },
+            modifier = modifier,
+        ) {
             Box(
                 modifier =
                     Modifier
                         .fillMaxWidth()
-                        .background(MaterialTheme.colorScheme.destructive)
-                        .padding(theme.spacing.sm),
+                        .background(theme.colors.destructive)
+                        .padding(theme.spacing.sm)
+                        .semantics { liveRegion = LiveRegionMode.Polite },
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
-                    text = message,
+                    text = message ?: theme.strings.noInternetConnection,
                     style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onDestructive,
+                    color = theme.colors.onDestructive,
                 )
             }
         }

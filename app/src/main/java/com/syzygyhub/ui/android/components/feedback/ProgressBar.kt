@@ -8,8 +8,8 @@ import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
-import com.syzygyhub.ui.android.theme.LocalSyzygyTheme
 import com.syzygyhub.ui.android.theme.SyzygyTheme
+import com.syzygyhub.ui.android.theme.Themed
 
 /** A determinate linear progress indicator, wrapping [LinearProgressIndicator]. */
 @Composable
@@ -18,16 +18,18 @@ fun ProgressBar(
     modifier: Modifier = Modifier,
     theme: SyzygyTheme? = null,
 ) {
-    val theme = theme ?: LocalSyzygyTheme.current
-    val clamped = progress.coerceIn(0f, 1f)
-    LinearProgressIndicator(
-        progress = { clamped },
-        modifier =
-            modifier
-                .fillMaxWidth()
-                .semantics {
-                    contentDescription = "Progress"
-                    progressBarRangeInfo = ProgressBarRangeInfo(clamped, 0f..1f)
-                },
-    )
+    Themed(theme) { theme ->
+        val clamped = if (progress.isNaN()) 0f else progress.coerceIn(0f, 1f)
+        val label = theme.strings.progress
+        LinearProgressIndicator(
+            progress = { clamped },
+            modifier =
+                modifier
+                    .fillMaxWidth()
+                    .semantics {
+                        contentDescription = label
+                        progressBarRangeInfo = ProgressBarRangeInfo(clamped, 0f..1f)
+                    },
+        )
+    }
 }

@@ -9,17 +9,19 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import com.syzygyhub.ui.android.theme.LocalSyzygyTheme
 import com.syzygyhub.ui.android.theme.SyzygyTheme
+import com.syzygyhub.ui.android.theme.Themed
 
 private val MinTouchTarget = 48.dp
 
 /**
- * A star rating display. Pass [onRatingChanged] to make it interactively
- * tappable; omit it for a read-only display.
+ * A star rating. Pass [onRatingChanged] to make it an input with one button per star; omit it for a
+ * read-only display.
  */
 @Composable
 fun StarRatingView(
@@ -29,25 +31,31 @@ fun StarRatingView(
     onRatingChanged: ((Int) -> Unit)? = null,
     theme: SyzygyTheme? = null,
 ) {
-    val theme = theme ?: LocalSyzygyTheme.current
-    Row(modifier = modifier.semantics { contentDescription = "Rating: $rating out of $maxRating stars" }) {
-        for (star in 1..maxRating) {
-            val filled = star <= rating
-            if (onRatingChanged != null) {
-                IconButton(
-                    onClick = { onRatingChanged(star) },
-                    modifier = Modifier.size(MinTouchTarget),
-                ) {
-                    Icon(
-                        imageVector = if (filled) Icons.Filled.Star else Icons.Filled.StarBorder,
-                        contentDescription = "$star star${if (star == 1) "" else "s"}",
-                    )
-                }
+    Themed(theme) { theme ->
+        val description = theme.strings.rating(rating, maxRating)
+        val semantics =
+            if (onRatingChanged == null) {
+                modifier.clearAndSetSemantics { contentDescription = description }
             } else {
-                Icon(
-                    imageVector = if (filled) Icons.Filled.Star else Icons.Filled.StarBorder,
-                    contentDescription = null,
-                )
+                modifier.semantics { contentDescription = description }
+            }
+        Row(modifier = semantics) {
+            for (star in 1..maxRating) {
+                val icon = if (star <= rating) Icons.Filled.Star else Icons.Filled.StarBorder
+                if (onRatingChanged == null) {
+                    Icon(imageVector = icon, contentDescription = null, tint = theme.colors.primary)
+                } else {
+                    IconButton(
+                        onClick = { onRatingChanged(star) },
+                        modifier = Modifier.size(MinTouchTarget).semantics { selected = star == rating },
+                    ) {
+                        Icon(
+                            imageVector = icon,
+                            contentDescription = theme.strings.star(star),
+                            tint = theme.colors.primary,
+                        )
+                    }
+                }
             }
         }
     }

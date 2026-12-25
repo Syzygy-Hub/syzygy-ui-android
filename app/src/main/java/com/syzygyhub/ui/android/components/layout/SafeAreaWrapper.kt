@@ -8,8 +8,8 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import com.syzygyhub.ui.android.theme.LocalSyzygyTheme
 import com.syzygyhub.ui.android.theme.SyzygyTheme
+import com.syzygyhub.ui.android.theme.Themed
 
 /** Which edges of [WindowInsets.safeDrawing] a [SafeAreaWrapper] should respect. */
 enum class SafeAreaEdge { TOP, BOTTOM, START, END }
@@ -36,17 +36,18 @@ fun SafeAreaWrapper(
     theme: SyzygyTheme? = null,
     content: @Composable () -> Unit,
 ) {
-    val theme = theme ?: LocalSyzygyTheme.current
-    val sides = edges.toWindowInsetsSides()
-    val boxModifier =
-        if (sides != null) {
-            modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(sides))
-        } else {
-            modifier
-        }
+    Themed(theme) { _ ->
+        val sides = edges.toWindowInsetsSides()
+        val boxModifier =
+            if (sides != null) {
+                modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(sides))
+            } else {
+                modifier
+            }
 
-    Box(modifier = boxModifier) {
-        content()
+        Box(modifier = boxModifier) {
+            content()
+        }
     }
 }
 

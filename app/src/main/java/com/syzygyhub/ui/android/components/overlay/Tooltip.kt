@@ -10,8 +10,8 @@ import androidx.compose.material3.TooltipDefaults
 import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import com.syzygyhub.ui.android.theme.LocalSyzygyTheme
 import com.syzygyhub.ui.android.theme.SyzygyTheme
+import com.syzygyhub.ui.android.theme.Themed
 
 /**
  * A tooltip shown near an anchor composable on long-press/hover. Wraps Material 3's
@@ -26,13 +26,19 @@ fun Tooltip(
     theme: SyzygyTheme? = null,
     anchor: @Composable () -> Unit,
 ) {
-    val theme = theme ?: LocalSyzygyTheme.current
-    TooltipBox(
-        positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
-        tooltip = { PlainTooltip { Text(text) } },
-        state = rememberTooltipState(),
-        modifier = modifier,
-    ) {
-        anchor()
+    Themed(theme) { theme ->
+        TooltipBox(
+            positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
+            tooltip = {
+                // Inverse surface pair, readable in light and dark.
+                PlainTooltip(containerColor = theme.colors.textPrimary, contentColor = theme.colors.textInverse) {
+                    Text(text)
+                }
+            },
+            state = rememberTooltipState(),
+            modifier = modifier,
+        ) {
+            anchor()
+        }
     }
 }

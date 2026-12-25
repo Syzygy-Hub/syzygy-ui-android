@@ -1,5 +1,6 @@
 package com.syzygyhub.ui.android.components.inputs
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.selection.selectable
@@ -9,12 +10,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
-import com.syzygyhub.ui.android.theme.LocalSyzygyTheme
 import com.syzygyhub.ui.android.theme.SyzygyTheme
+import com.syzygyhub.ui.android.theme.Themed
 
 private val MinTouchTarget = 48.dp
 
@@ -31,19 +29,17 @@ fun RadioButtonInput(
     modifier: Modifier = Modifier,
     theme: SyzygyTheme? = null,
 ) {
-    val theme = theme ?: LocalSyzygyTheme.current
-    Row(
-        modifier =
-            modifier
-                .defaultMinSize(minHeight = MinTouchTarget)
-                .selectable(selected = selected, onClick = onClick, role = Role.RadioButton)
-                .semantics {
-                    contentDescription = label
-                    stateDescription = if (selected) "Selected" else "Not selected"
-                },
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        RadioButton(selected = selected, onClick = null)
-        Text(text = label)
+    Themed(theme) { theme ->
+        Row(
+            modifier =
+                modifier
+                    .defaultMinSize(minHeight = MinTouchTarget)
+                    .selectable(selected = selected, onClick = onClick, role = Role.RadioButton),
+            horizontalArrangement = Arrangement.spacedBy(theme.spacing.sm),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            RadioButton(selected = selected, onClick = null)
+            Text(text = label)
+        }
     }
 }

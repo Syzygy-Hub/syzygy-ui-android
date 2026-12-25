@@ -13,8 +13,8 @@ import com.syzygyhub.ui.android.components.display.AccordionSection
 import com.syzygyhub.ui.android.components.feedback.ConfirmDialog
 import com.syzygyhub.ui.android.components.feedback.NetworkStatusBanner
 import com.syzygyhub.ui.android.components.inputs.DefaultPhoneCountries
+import com.syzygyhub.ui.android.components.inputs.Dropdown
 import com.syzygyhub.ui.android.components.inputs.PhoneInput
-import com.syzygyhub.ui.android.components.inputs.SearchableDropdown
 import com.syzygyhub.ui.android.components.inputs.TextInput
 import com.syzygyhub.ui.android.components.navigation.StepIndicator
 import com.syzygyhub.ui.android.components.overlay.BottomSheet
@@ -91,7 +91,7 @@ class ComposeComponentSmokeTest {
     @Test
     fun networkStatusBanner_showsWhenForced() {
         composeTestRule.setContent {
-            NetworkStatusBanner(manualOverride = false)
+            NetworkStatusBanner(isOnline = false)
         }
         composeTestRule.onNodeWithText("No internet connection").assertIsDisplayed()
     }
@@ -125,9 +125,10 @@ class ComposeComponentSmokeTest {
     }
 
     @Test
-    fun searchableDropdown_rendersLabel() {
+    fun searchableDropdownMode_rendersLabel() {
         composeTestRule.setContent {
-            SearchableDropdown(
+            Dropdown(
+                searchable = true,
                 label = "Country",
                 selection = null,
                 options = listOf("United States", "Canada", "United Kingdom"),
@@ -155,7 +156,7 @@ class ComposeComponentSmokeTest {
 
     @Test
     fun syzygyTheme_default_primaryColor() {
-        assertEquals(Color(0xFF2563EB), SyzygyTheme.default.colors.primary)
+        assertEquals(Color(0xFF5B52C4), SyzygyTheme.default.colors.primary)
     }
 
     @Test

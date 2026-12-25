@@ -7,7 +7,7 @@ import androidx.collection.LruCache
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BrokenImage
 import androidx.compose.material3.Icon
@@ -25,9 +25,10 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import com.syzygyhub.ui.android.components.feedback.ShimmerView
-import com.syzygyhub.ui.android.theme.LocalSyzygyTheme
+import androidx.compose.ui.unit.dp
+import com.syzygyhub.ui.android.components.feedback.SkeletonView
 import com.syzygyhub.ui.android.theme.SyzygyTheme
+import com.syzygyhub.ui.android.theme.Themed
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
@@ -216,8 +217,9 @@ private suspend fun loadBitmap(
 /**
  * Asynchronously loads a remote image with a two-tier (memory + disk) cache
  * and one retry on transient failure — no third-party image-loading
- * dependency. Shows a [ShimmerView] placeholder while loading and a
- * fallback glyph if the load ultimately fails.
+ * dependency. Shows a [SkeletonView] placeholder while loading and a
+ * fallback glyph if the load ultimately fails. A new [url] starts a fresh load, so an earlier
+ * failure does not stick. [contentDescription] is null for decorative images.
  *
  * Cancellation: the fetch runs inside [LaunchedEffect] keyed on [url].
  * Compose cancels a `LaunchedEffect`'s coroutine whenever its key changes or
@@ -231,40 +233,45 @@ fun LazyImageView(
     url: String?,
     modifier: Modifier = Modifier,
     contentScale: ContentScale = ContentScale.Crop,
+    contentDescription: String? = null,
     theme: SyzygyTheme? = null,
 ) {
-    val theme = theme ?: LocalSyzygyTheme.current
-    val context = LocalContext.current
-    var state by remember(url) { mutableStateOf<ImageLoadState>(ImageLoadState.Loading) }
+    Themed(theme) { theme ->
+        val context = LocalContext.current
+        var state by remember(url) { mutableStateOf<ImageLoadState>(ImageLoadState.Loading) }
 
-    LaunchedEffect(url) {
-        if (url.isNullOrBlank()) {
-            state = ImageLoadState.Failure
-            return@LaunchedEffect
-        }
-        val bitmap = loadBitmap(context, url)
-        state = if (bitmap != null) ImageLoadState.Success(bitmap) else ImageLoadState.Failure
-    }
-
-    when (val current = state) {
-        is ImageLoadState.Loading -> ShimmerView(modifier = modifier)
-        is ImageLoadState.Success ->
-            Image(
-                bitmap = current.bitmap.asImageBitmap(),
-                contentDescription = "Image",
-                modifier = modifier,
-                contentScale = contentScale,
-            )
-        is ImageLoadState.Failure ->
-            Box(
-                modifier =
-                    modifier
-                        .fillMaxSize()
-                        .background(MaterialTheme.colorScheme.surfaceVariant)
-                        .semantics { contentDescription = "Image failed to load" },
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(imageVector = Icons.Filled.BrokenImage, contentDescription = null)
+        LaunchedEffect(url) {
+            if (url.isNullOrBlank()) {
+                state = ImageLoadState.Failure
+                return@LaunchedEffect
             }
+            val bitmap = loadBitmap(context, url)
+            state = if (bitmap != null) ImageLoadState.Success(bitmap) else ImageLoadState.Failure
+        }
+
+        when (val current = state) {
+            is ImageLoadState.Loading -> SkeletonView(modifier = modifier)
+            is ImageLoadState.Success ->
+                Image(
+                    bitmap = current.bitmap.asImageBitmap(),
+                    contentDescription = contentDescription,
+                    modifier = modifier,
+                    contentScale = contentScale,
+                )
+            is ImageLoadState.Failure -> {
+                val failed = theme.strings.imageLoadFailed
+                val label = contentDescription?.let { "$it, $failed" } ?: failed
+                Box(
+                    modifier =
+                        modifier
+                            .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
+                            .background(MaterialTheme.colorScheme.surfaceVariant)
+                            .semantics { this.contentDescription = label },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(imageVector = Icons.Filled.BrokenImage, contentDescription = null)
+                }
+            }
+        }
     }
 }

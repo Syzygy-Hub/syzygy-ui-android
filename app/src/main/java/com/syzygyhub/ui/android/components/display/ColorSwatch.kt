@@ -16,12 +16,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.syzygyhub.ui.android.theme.LocalSyzygyTheme
 import com.syzygyhub.ui.android.theme.SyzygyTheme
+import com.syzygyhub.ui.android.theme.Themed
 
 /** The outline shape a [ColorSwatch] renders as. */
 enum class ColorSwatchShape { CIRCLE, SQUARE }
@@ -43,33 +44,47 @@ fun ColorSwatch(
     size: Dp = 32.dp,
     theme: SyzygyTheme? = null,
 ) {
-    val theme = theme ?: LocalSyzygyTheme.current
-    val clipShape: Shape = if (shape == ColorSwatchShape.CIRCLE) CircleShape else RoundedCornerShape(theme.radius.sm)
+    Themed(theme) { theme ->
+        val clipShape: Shape =
+            if (shape ==
+                ColorSwatchShape.CIRCLE
+            ) {
+                CircleShape
+            } else {
+                RoundedCornerShape(theme.radius.sm)
+            }
 
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = modifier.semantics { contentDescription = label ?: "Color swatch" },
-    ) {
-        Box(
+        val description = label ?: theme.strings.colorSwatch
+
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
             modifier =
-                Modifier
-                    .size(size)
-                    .clip(clipShape)
-                    .background(color)
-                    .then(
-                        if (isSelected) {
-                            Modifier.border(SelectionBorderWidth, MaterialTheme.colorScheme.primary, clipShape)
-                        } else {
-                            Modifier
-                        },
-                    ),
-        )
-        if (label != null) {
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelSmall,
-                modifier = Modifier.padding(top = theme.spacing.xxs),
+                modifier.clearAndSetSemantics {
+                    contentDescription = description
+                    selected = isSelected
+                },
+        ) {
+            Box(
+                modifier =
+                    Modifier
+                        .size(size)
+                        .clip(clipShape)
+                        .background(color)
+                        .then(
+                            if (isSelected) {
+                                Modifier.border(SelectionBorderWidth, MaterialTheme.colorScheme.primary, clipShape)
+                            } else {
+                                Modifier
+                            },
+                        ),
             )
+            if (label != null) {
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.labelSmall,
+                    modifier = Modifier.padding(top = theme.spacing.xxs),
+                )
+            }
         }
     }
 }

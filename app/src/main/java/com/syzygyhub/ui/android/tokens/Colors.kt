@@ -4,119 +4,96 @@ import androidx.compose.material3.ColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.compositeOver
+import com.syzygyhub.ui.android.theme.LocalSyzygyTheme
 
 /**
- * Semantic color tokens layered on top of the Material 3 [ColorScheme].
- * Consumers must reference these instead of hardcoding colors so that
- * Dark Mode and dynamic theming are honored automatically.
- *
- * M3 `ColorScheme` already provides: `primary`, `onPrimary`, `error`,
- * `onError`, `surface`, `onSurface`, `background`, `onBackground`,
- * `outline` (≈ border), `scrim`, etc. — these extension properties add
- * the semantic tokens that M3 doesn't supply directly.
+ * Semantic color tokens as extensions on the Material 3 [ColorScheme]. They read the active
+ * [com.syzygyhub.ui.android.theme.SyzygyTheme], so they follow light, dark and high contrast.
  */
 object Colors {
-    // MARK: — Success
-
     val ColorScheme.success: Color
         @Composable @ReadOnlyComposable
-        get() = Color(0xFF2E7D32)
+        get() = LocalSyzygyTheme.current.colors.success
 
     val ColorScheme.onSuccess: Color
         @Composable @ReadOnlyComposable
-        get() = Color(0xFFFFFFFF)
-
-    // MARK: — Warning
+        get() = LocalSyzygyTheme.current.colors.onSuccess
 
     val ColorScheme.warning: Color
         @Composable @ReadOnlyComposable
-        get() = Color(0xFFF9A825)
+        get() = LocalSyzygyTheme.current.colors.warning
 
     val ColorScheme.onWarning: Color
         @Composable @ReadOnlyComposable
-        get() = Color(0xFF000000)
-
-    // MARK: — Destructive (delete / irreversible actions)
-    //
-    // `destructive` delegates to M3's `error` so that dynamic colour
-    // and accessibility contrast guarantees apply automatically.
+        get() = LocalSyzygyTheme.current.colors.onWarning
 
     val ColorScheme.destructive: Color
         @Composable @ReadOnlyComposable
-        get() = error
+        get() = LocalSyzygyTheme.current.colors.destructive
 
     val ColorScheme.onDestructive: Color
         @Composable @ReadOnlyComposable
-        get() = onError
-
-    // MARK: — Muted tints
+        get() = LocalSyzygyTheme.current.colors.onDestructive
 
     val ColorScheme.primaryMuted: Color
         @Composable @ReadOnlyComposable
-        get() = primary.copy(alpha = 0.12f).compositeOver(surface)
+        get() = LocalSyzygyTheme.current.colors.primaryMuted
 
-    /** Lighter tint of `primary` for large-area background washes. */
     val ColorScheme.primarySubtle: Color
         @Composable @ReadOnlyComposable
-        get() = primary.copy(alpha = 0.06f).compositeOver(surface)
+        get() = LocalSyzygyTheme.current.colors.primarySubtle
 
     val ColorScheme.errorMuted: Color
         @Composable @ReadOnlyComposable
-        get() = error.copy(alpha = 0.12f).compositeOver(surface)
+        get() = LocalSyzygyTheme.current.colors.errorMuted
 
     val ColorScheme.destructiveMuted: Color
         @Composable @ReadOnlyComposable
-        get() = error.copy(alpha = 0.12f).compositeOver(surface)
+        get() = LocalSyzygyTheme.current.colors.destructiveMuted
 
     val ColorScheme.successMuted: Color
         @Composable @ReadOnlyComposable
-        get() = success.copy(alpha = 0.12f).compositeOver(surface)
+        get() = LocalSyzygyTheme.current.colors.successMuted
 
     val ColorScheme.warningMuted: Color
         @Composable @ReadOnlyComposable
-        get() = warning.copy(alpha = 0.12f).compositeOver(surface)
-
-    // MARK: — Surface variants
+        get() = LocalSyzygyTheme.current.colors.warningMuted
 
     val ColorScheme.surfaceSecondary: Color
         @Composable @ReadOnlyComposable
-        get() = surfaceVariant
+        get() = LocalSyzygyTheme.current.colors.surfaceSecondary
 
     val ColorScheme.surfaceTertiary: Color
         @Composable @ReadOnlyComposable
-        get() = surfaceVariant.copy(alpha = 0.6f).compositeOver(surface)
-
-    // MARK: — Text
+        get() = LocalSyzygyTheme.current.colors.surfaceTertiary
 
     val ColorScheme.textTertiary: Color
         @Composable @ReadOnlyComposable
-        get() = onSurfaceVariant.copy(alpha = 0.7f).compositeOver(surface)
+        get() = LocalSyzygyTheme.current.colors.textTertiary
 
     val ColorScheme.textDisabled: Color
         @Composable @ReadOnlyComposable
-        get() = onSurface.copy(alpha = 0.38f)
+        get() = LocalSyzygyTheme.current.colors.textDisabled
 
     val ColorScheme.textInverse: Color
         @Composable @ReadOnlyComposable
-        get() = surface
+        get() = LocalSyzygyTheme.current.colors.textInverse
 
-    // MARK: — UI
-
-    /** A translucent scrim used behind modals/sheets/popovers. */
     val ColorScheme.overlay: Color
         @Composable @ReadOnlyComposable
-        get() = scrim.copy(alpha = 0.32f)
+        get() =
+            LocalSyzygyTheme.current.colors.overlay
+                .copy(alpha = LocalSyzygyTheme.current.colors.overlayAlpha)
 
     val ColorScheme.link: Color
         @Composable @ReadOnlyComposable
-        get() = primary
+        get() = LocalSyzygyTheme.current.colors.link
 
     val ColorScheme.focus: Color
         @Composable @ReadOnlyComposable
-        get() = primary
+        get() = LocalSyzygyTheme.current.colors.focus
 
     val ColorScheme.separator: Color
         @Composable @ReadOnlyComposable
-        get() = outlineVariant
+        get() = LocalSyzygyTheme.current.colors.separator
 }
