@@ -6,8 +6,8 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import com.syzygyhub.ui.android.theme.LocalSyzygyTheme
 import com.syzygyhub.ui.android.theme.SyzygyTheme
+import com.syzygyhub.ui.android.theme.Themed
 
 /**
  * An edge-to-edge, icon-and-label tab bar, wrapping Material 3
@@ -22,15 +22,16 @@ fun <T> TabBar(
     modifier: Modifier = Modifier,
     theme: SyzygyTheme? = null,
 ) {
-    val theme = theme ?: LocalSyzygyTheme.current
-    NavigationBar(modifier = modifier) {
-        items.forEach { item ->
-            NavigationBarItem(
-                selected = item.tag == selection,
-                onClick = { onSelectionChange(item.tag) },
-                icon = { Icon(imageVector = item.icon, contentDescription = item.label) },
-                label = { Text(item.label) },
-            )
+    Themed(theme) { theme ->
+        NavigationBar(modifier = modifier, containerColor = theme.colors.surface) {
+            items.forEach { item ->
+                NavigationBarItem(
+                    selected = item.tag == selection,
+                    onClick = { onSelectionChange(item.tag) },
+                    icon = { Icon(imageVector = item.icon, contentDescription = null) },
+                    label = { Text(item.label) },
+                )
+            }
         }
     }
 }

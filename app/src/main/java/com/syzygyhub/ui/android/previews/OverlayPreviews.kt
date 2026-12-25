@@ -7,7 +7,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import com.syzygyhub.ui.android.components.overlay.CollapsibleView
+import com.syzygyhub.ui.android.components.display.Accordion
+import com.syzygyhub.ui.android.components.display.AccordionSection
 import com.syzygyhub.ui.android.components.overlay.Popover
 import com.syzygyhub.ui.android.components.overlay.Tooltip
 import com.syzygyhub.ui.android.theme.SyzygyThemeProvider
@@ -19,15 +20,18 @@ import com.syzygyhub.ui.android.tokens.Spacing
 private fun OverlayPreviews() {
     SyzygyThemeProvider {
         Column(modifier = Modifier.padding(Spacing.md)) {
-            CollapsibleView(
-                title = "Shipping details",
-                initiallyExpanded = true,
-            ) {
-                Text(
-                    text = "Delivered in 3-5 business days.",
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-            }
+            Accordion(
+                sections =
+                    listOf(
+                        AccordionSection(title = "Shipping details") {
+                            Text(
+                                text = "Delivered in 3-5 business days.",
+                                style = MaterialTheme.typography.bodyMedium,
+                            )
+                        },
+                    ),
+                initiallyOpenIndices = setOf(0),
+            )
             Tooltip(text = "More info") {
                 Text("Hover or long-press me")
             }

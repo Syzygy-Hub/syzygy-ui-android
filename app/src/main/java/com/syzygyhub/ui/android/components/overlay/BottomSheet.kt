@@ -7,8 +7,8 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import com.syzygyhub.ui.android.theme.LocalSyzygyTheme
 import com.syzygyhub.ui.android.theme.SyzygyTheme
+import com.syzygyhub.ui.android.theme.Themed
 
 /** A bottom-anchored sheet with a dimmed scrim, wrapping [ModalBottomSheet]. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -18,13 +18,17 @@ fun BottomSheet(
     theme: SyzygyTheme? = null,
     content: @Composable () -> Unit,
 ) {
-    val theme = theme ?: LocalSyzygyTheme.current
-    ModalBottomSheet(
-        onDismissRequest = onDismissRequest,
-        sheetState = rememberModalBottomSheetState(),
-    ) {
-        Column(modifier = Modifier.padding(theme.spacing.lg)) {
-            content()
+    Themed(theme) { theme ->
+        ModalBottomSheet(
+            onDismissRequest = onDismissRequest,
+            sheetState = rememberModalBottomSheetState(),
+            containerColor = theme.colors.surface,
+            contentColor = theme.colors.textPrimary,
+            scrimColor = theme.colors.scrim.copy(alpha = theme.colors.overlayAlpha),
+        ) {
+            Column(modifier = Modifier.padding(theme.spacing.lg)) {
+                content()
+            }
         }
     }
 }

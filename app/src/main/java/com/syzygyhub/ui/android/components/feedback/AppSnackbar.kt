@@ -8,10 +8,16 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import com.syzygyhub.ui.android.theme.LocalSyzygyTheme
+import androidx.compose.ui.platform.LocalAccessibilityManager
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import com.syzygyhub.ui.android.theme.SyzygyTheme
+import com.syzygyhub.ui.android.theme.Themed
 import kotlinx.coroutines.delay
 
 /**
@@ -31,26 +37,35 @@ fun AppSnackbar(
     durationMillis: Long = 4000,
     theme: SyzygyTheme? = null,
 ) {
-    val theme = theme ?: LocalSyzygyTheme.current
-    LaunchedEffect(isVisible) {
-        if (isVisible) {
-            delay(durationMillis)
-            onDismiss()
+    Themed(theme) { theme ->
+        val latestDismiss by rememberUpdatedState(onDismiss)
+        val accessibility = LocalAccessibilityManager.current
+        LaunchedEffect(isVisible, message, durationMillis) {
+            if (isVisible) {
+                // Gives screen reader and switch users the longer time they asked the system for.
+                val timeout =
+                    accessibility?.calculateRecommendedTimeoutMillis(
+                        originalTimeoutMillis = durationMillis,
+                        containsText = true,
+                    ) ?: durationMillis
+                delay(timeout)
+                latestDismiss()
+            }
         }
-    }
 
-    if (isVisible) {
-        Surface(
-            modifier = modifier,
-            shape = RoundedCornerShape(theme.radius.md),
-            color = MaterialTheme.colorScheme.inverseSurface,
-            contentColor = MaterialTheme.colorScheme.inverseOnSurface,
-        ) {
-            Row(
-                modifier = Modifier.padding(horizontal = theme.spacing.md, vertical = theme.spacing.sm),
-                verticalAlignment = Alignment.CenterVertically,
+        if (isVisible) {
+            Surface(
+                modifier = modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                shape = RoundedCornerShape(theme.radius.md),
+                color = theme.colors.textPrimary,
+                contentColor = theme.colors.textInverse,
             ) {
-                Text(text = message, style = MaterialTheme.typography.bodyMedium)
+                Row(
+                    modifier = Modifier.padding(horizontal = theme.spacing.md, vertical = theme.spacing.sm),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(text = message, style = MaterialTheme.typography.bodyMedium)
+                }
             }
         }
     }

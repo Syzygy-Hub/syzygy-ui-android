@@ -18,9 +18,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import com.syzygyhub.ui.android.theme.LocalSyzygyTheme
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.semantics
 import com.syzygyhub.ui.android.theme.SyzygyTheme
-import com.syzygyhub.ui.android.tokens.Colors
+import com.syzygyhub.ui.android.theme.Themed
 
 enum class InlineAlertVariant { INFO, SUCCESS, WARNING, ERROR }
 
@@ -32,27 +34,40 @@ fun InlineAlert(
     modifier: Modifier = Modifier,
     theme: SyzygyTheme? = null,
 ) {
-    val theme = theme ?: LocalSyzygyTheme.current
-    val (background, icon) =
-        with(Colors) {
+    Themed(theme) { theme ->
+        val colors = theme.colors
+        val strings = theme.strings
+        val style =
             when (variant) {
-                InlineAlertVariant.INFO -> MaterialTheme.colorScheme.primaryMuted to Icons.Filled.Info
-                InlineAlertVariant.SUCCESS -> MaterialTheme.colorScheme.successMuted to Icons.Filled.CheckCircle
-                InlineAlertVariant.WARNING -> MaterialTheme.colorScheme.warningMuted to Icons.Filled.Warning
-                InlineAlertVariant.ERROR -> MaterialTheme.colorScheme.destructiveMuted to Icons.Filled.Error
+                InlineAlertVariant.INFO ->
+                    AlertStyle(colors.primaryMuted, colors.primary, Icons.Filled.Info, strings.info)
+                InlineAlertVariant.SUCCESS ->
+                    AlertStyle(colors.successMuted, colors.success, Icons.Filled.CheckCircle, strings.success)
+                InlineAlertVariant.WARNING ->
+                    AlertStyle(colors.warningMuted, colors.warning, Icons.Filled.Warning, strings.warning)
+                InlineAlertVariant.ERROR ->
+                    AlertStyle(colors.destructiveMuted, colors.destructive, Icons.Filled.Error, strings.error)
             }
-        }
 
-    Row(
-        modifier =
-            modifier
-                .clip(RoundedCornerShape(theme.radius.md))
-                .background(background)
-                .padding(theme.spacing.md),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(imageVector = icon, contentDescription = variant.name)
-        Spacer(modifier = Modifier.width(theme.spacing.sm))
-        Text(text = message, style = MaterialTheme.typography.bodyMedium)
+        Row(
+            modifier =
+                modifier
+                    .clip(RoundedCornerShape(theme.radius.md))
+                    .background(style.background)
+                    .padding(theme.spacing.md)
+                    .semantics(mergeDescendants = true) {},
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(imageVector = style.icon, contentDescription = style.label, tint = style.tint)
+            Spacer(modifier = Modifier.width(theme.spacing.sm))
+            Text(text = message, style = MaterialTheme.typography.bodyMedium, color = colors.textPrimary)
+        }
     }
 }
+
+private class AlertStyle(
+    val background: Color,
+    val tint: Color,
+    val icon: ImageVector,
+    val label: String,
+)

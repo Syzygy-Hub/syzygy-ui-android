@@ -10,8 +10,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.syzygyhub.ui.android.theme.LocalSyzygyTheme
 import com.syzygyhub.ui.android.theme.SyzygyTheme
+import com.syzygyhub.ui.android.theme.Themed
 
 @Composable
 fun CardView(
@@ -20,14 +20,16 @@ fun CardView(
     theme: SyzygyTheme? = null,
     content: @Composable () -> Unit,
 ) {
-    val theme = theme ?: LocalSyzygyTheme.current
-    Card(
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(theme.radius.lg),
-        elevation = CardDefaults.cardElevation(defaultElevation = elevation),
-    ) {
-        Column(modifier = Modifier.padding(theme.spacing.md)) {
-            content()
+    Themed(theme) { theme ->
+        Card(
+            modifier = modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(theme.radius.lg),
+            colors = CardDefaults.cardColors(containerColor = theme.colors.surface),
+            elevation = CardDefaults.cardElevation(defaultElevation = elevation),
+        ) {
+            Column(modifier = Modifier.padding(theme.spacing.md)) {
+                content()
+            }
         }
     }
 }

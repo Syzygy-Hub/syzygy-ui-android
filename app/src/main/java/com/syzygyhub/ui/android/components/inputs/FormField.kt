@@ -7,8 +7,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import com.syzygyhub.ui.android.theme.LocalSyzygyTheme
 import com.syzygyhub.ui.android.theme.SyzygyTheme
+import com.syzygyhub.ui.android.theme.Themed
 import com.syzygyhub.ui.android.tokens.AppTypography.caption
 
 /**
@@ -25,23 +25,24 @@ fun FormField(
     theme: SyzygyTheme? = null,
     content: @Composable () -> Unit,
 ) {
-    val theme = theme ?: LocalSyzygyTheme.current
-    Column(modifier = modifier) {
-        Text(text = label, style = MaterialTheme.typography.labelMedium)
-        Spacer(modifier = Modifier.height(theme.spacing.xs))
-        content()
-        val message = error ?: helperText
-        if (message != null) {
-            Text(
-                text = message,
-                style = MaterialTheme.typography.caption,
-                color =
-                    if (error != null) {
-                        MaterialTheme.colorScheme.error
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    },
-            )
+    Themed(theme) { theme ->
+        Column(modifier = modifier) {
+            Text(text = label, style = MaterialTheme.typography.labelMedium)
+            Spacer(modifier = Modifier.height(theme.spacing.xs))
+            content()
+            val message = error ?: helperText
+            if (message != null) {
+                Text(
+                    text = message,
+                    style = MaterialTheme.typography.caption,
+                    color =
+                        if (error != null) {
+                            MaterialTheme.colorScheme.error
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        },
+                )
+            }
         }
     }
 }

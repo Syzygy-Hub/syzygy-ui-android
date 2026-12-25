@@ -12,5 +12,6 @@ jobs:
     uses: Syzygy-Hub/.github/.github/workflows/android-ci.yml@main
     with:
       java_version: '17'
+      module: ':app'
       coverage: false
       instrumented_tests: true

@@ -14,54 +14,80 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import com.syzygyhub.ui.android.theme.LocalSyzygyTheme
 import com.syzygyhub.ui.android.theme.SyzygyTheme
+import com.syzygyhub.ui.android.theme.Themed
 
-/** A labeled dropdown / picker, selecting from a fixed list of options. */
+/**
+ * A labeled dropdown / picker, selecting from a fixed list of options. A null [selection] shows an
+ * empty field. With [searchable] the field can be typed in to filter the options.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun <T> Dropdown(
     label: String,
-    selection: T,
+    selection: T?,
     options: List<T>,
     onSelectionChange: (T) -> Unit,
     optionTitle: (T) -> String,
     modifier: Modifier = Modifier,
+    searchable: Boolean = false,
+    placeholder: String? = null,
     theme: SyzygyTheme? = null,
 ) {
-    val theme = theme ?: LocalSyzygyTheme.current
-    var expanded by remember { mutableStateOf(false) }
+    Themed(theme) { theme ->
+        var expanded by remember { mutableStateOf(false) }
+        var query by remember { mutableStateOf("") }
+        val shownOptions =
+            if (searchable && query.isNotBlank()) {
+                options.filter { optionTitle(it).contains(query, ignoreCase = true) }
+            } else {
+                options
+            }
+        val hint = placeholder ?: if (searchable) theme.strings.searchOptionsPlaceholder else null
 
-    ExposedDropdownMenuBox(
-        expanded = expanded,
-        onExpandedChange = { expanded = it },
-        modifier =
-            modifier
-                .fillMaxWidth()
-                .semantics { contentDescription = label },
-    ) {
-        OutlinedTextField(
-            value = optionTitle(selection),
-            onValueChange = {},
-            readOnly = true,
-            label = { Text(label) },
-            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable),
-        )
-        ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            options.forEach { option ->
-                DropdownMenuItem(
-                    text = { Text(optionTitle(option)) },
-                    onClick = {
-                        onSelectionChange(option)
-                        expanded = false
-                    },
-                )
+        fun setExpanded(open: Boolean) {
+            expanded = open
+            if (!open) query = ""
+        }
+
+        ExposedDropdownMenuBox(
+            expanded = expanded,
+            onExpandedChange = { setExpanded(it) },
+            modifier = modifier.fillMaxWidth(),
+        ) {
+            OutlinedTextField(
+                value = if (searchable && expanded) query else selection?.let(optionTitle).orEmpty(),
+                onValueChange = {
+                    if (searchable) {
+                        query = it
+                        expanded = true
+                    }
+                },
+                readOnly = !searchable,
+                label = { Text(label) },
+                placeholder = hint?.let { { Text(it) } },
+                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .menuAnchor(
+                            if (searchable) {
+                                ExposedDropdownMenuAnchorType.PrimaryEditable
+                            } else {
+                                ExposedDropdownMenuAnchorType.PrimaryNotEditable
+                            },
+                        ),
+            )
+            ExposedDropdownMenu(expanded = expanded, onDismissRequest = { setExpanded(false) }) {
+                shownOptions.forEach { option ->
+                    DropdownMenuItem(
+                        text = { Text(optionTitle(option)) },
+                        onClick = {
+                            onSelectionChange(option)
+                            setExpanded(false)
+                        },
+                    )
+                }
             }
         }
     }

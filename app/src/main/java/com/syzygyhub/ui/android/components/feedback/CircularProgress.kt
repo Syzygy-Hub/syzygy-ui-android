@@ -4,8 +4,10 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import com.syzygyhub.ui.android.theme.LocalSyzygyTheme
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import com.syzygyhub.ui.android.theme.SyzygyTheme
+import com.syzygyhub.ui.android.theme.Themed
 
 /**
  * A circular progress indicator supporting both determinate ([progress] non-null,
@@ -17,17 +19,20 @@ fun CircularProgress(
     progress: Float? = null,
     theme: SyzygyTheme? = null,
 ) {
-    val theme = theme ?: LocalSyzygyTheme.current
-    if (progress != null) {
-        CircularProgressIndicator(
-            progress = { progress.coerceIn(0f, 1f) },
-            modifier = modifier,
-            color = MaterialTheme.colorScheme.primary,
-        )
-    } else {
-        CircularProgressIndicator(
-            modifier = modifier,
-            color = MaterialTheme.colorScheme.primary,
-        )
+    Themed(theme) { theme ->
+        val label = if (progress == null) theme.strings.loading else theme.strings.progress
+        val described = modifier.semantics { contentDescription = label }
+        if (progress != null) {
+            CircularProgressIndicator(
+                progress = { if (progress.isNaN()) 0f else progress.coerceIn(0f, 1f) },
+                modifier = described,
+                color = MaterialTheme.colorScheme.primary,
+            )
+        } else {
+            CircularProgressIndicator(
+                modifier = described,
+                color = MaterialTheme.colorScheme.primary,
+            )
+        }
     }
 }

@@ -11,8 +11,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.syzygyhub.ui.android.components.display.DividerLine
-import com.syzygyhub.ui.android.theme.LocalSyzygyTheme
 import com.syzygyhub.ui.android.theme.SyzygyTheme
+import com.syzygyhub.ui.android.theme.Themed
 
 /** Where a [LabeledDivider]'s label sits along the line. */
 enum class LabeledDividerAlignment { LEADING, CENTER, TRAILING }
@@ -31,38 +31,39 @@ fun LabeledDivider(
     alignment: LabeledDividerAlignment = LabeledDividerAlignment.CENTER,
     theme: SyzygyTheme? = null,
 ) {
-    val theme = theme ?: LocalSyzygyTheme.current
-    Row(
-        modifier = modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        when (alignment) {
-            LabeledDividerAlignment.LEADING -> {
-                DividerLine(modifier = Modifier.width(LeadingLineWidth))
-                Text(
-                    text = label,
-                    style = MaterialTheme.typography.labelMedium,
-                    modifier = Modifier.padding(horizontal = theme.spacing.sm)
-                )
-                DividerLine(modifier = Modifier.weight(1f))
-            }
-            LabeledDividerAlignment.CENTER -> {
-                DividerLine(modifier = Modifier.weight(1f))
-                Text(
-                    text = label,
-                    style = MaterialTheme.typography.labelMedium,
-                    modifier = Modifier.padding(horizontal = theme.spacing.sm)
-                )
-                DividerLine(modifier = Modifier.weight(1f))
-            }
-            LabeledDividerAlignment.TRAILING -> {
-                DividerLine(modifier = Modifier.weight(1f))
-                Text(
-                    text = label,
-                    style = MaterialTheme.typography.labelMedium,
-                    modifier = Modifier.padding(horizontal = theme.spacing.sm)
-                )
-                DividerLine(modifier = Modifier.width(LeadingLineWidth))
+    Themed(theme) { theme ->
+        Row(
+            modifier = modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            when (alignment) {
+                LabeledDividerAlignment.LEADING -> {
+                    DividerLine(modifier = Modifier.width(LeadingLineWidth))
+                    Text(
+                        text = label,
+                        style = MaterialTheme.typography.labelMedium,
+                        modifier = Modifier.padding(horizontal = theme.spacing.sm)
+                    )
+                    DividerLine(modifier = Modifier.weight(1f))
+                }
+                LabeledDividerAlignment.CENTER -> {
+                    DividerLine(modifier = Modifier.weight(1f))
+                    Text(
+                        text = label,
+                        style = MaterialTheme.typography.labelMedium,
+                        modifier = Modifier.padding(horizontal = theme.spacing.sm)
+                    )
+                    DividerLine(modifier = Modifier.weight(1f))
+                }
+                LabeledDividerAlignment.TRAILING -> {
+                    DividerLine(modifier = Modifier.weight(1f))
+                    Text(
+                        text = label,
+                        style = MaterialTheme.typography.labelMedium,
+                        modifier = Modifier.padding(horizontal = theme.spacing.sm)
+                    )
+                    DividerLine(modifier = Modifier.width(LeadingLineWidth))
+                }
             }
         }
     }

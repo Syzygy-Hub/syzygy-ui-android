@@ -19,6 +19,20 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    testOptions {
+        unitTests {
+            // Robolectric needs merged resources to run the Compose tests on the JVM.
+            isIncludeAndroidResources = true
+            all {
+                // Snapshot tests compare against src/test/snapshots; record with -Proborazzi.record.
+                val record = providers.gradleProperty("roborazzi.record").isPresent
+                it.systemProperty("roborazzi.test.record", record.toString())
+                it.systemProperty("roborazzi.test.verify", (!record).toString())
+                it.maxHeapSize = "2g"
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
@@ -39,7 +53,6 @@ android {
 }
 
 dependencies {
-    api(libs.syzygy.foundation)
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.compose.material.icons.extended)
@@ -50,6 +63,12 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(platform(libs.androidx.compose.bom))
+    testImplementation(libs.androidx.compose.ui.test.junit4)
+    testImplementation(libs.androidx.junit)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.roborazzi)
+    testImplementation(libs.roborazzi.compose)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.espresso.core)
@@ -74,7 +93,7 @@ afterEvaluate {
                 from(components["release"])
                 groupId = "com.github.Syzygy-Hub"
                 artifactId = "syzygy-ui-android"
-                version = "3.0.0"
+                version = "3.5.0"
             }
         }
     }

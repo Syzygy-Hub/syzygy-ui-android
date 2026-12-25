@@ -6,8 +6,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
-import com.syzygyhub.ui.android.theme.LocalSyzygyTheme
 import com.syzygyhub.ui.android.theme.SyzygyTheme
+import com.syzygyhub.ui.android.theme.Themed
 
 /**
  * Arranges [content] horizontally (a [Row]) when available width is at least
@@ -20,12 +20,13 @@ fun AdaptiveStack(
     theme: SyzygyTheme? = null,
     content: @Composable () -> Unit,
 ) {
-    val theme = theme ?: LocalSyzygyTheme.current
-    BoxWithConstraints(modifier = modifier) {
-        if (maxWidth >= breakpoint) {
-            Row { content() }
-        } else {
-            Column { content() }
+    Themed(theme) { _ ->
+        BoxWithConstraints(modifier = modifier) {
+            if (maxWidth >= breakpoint) {
+                Row { content() }
+            } else {
+                Column { content() }
+            }
         }
     }
 }

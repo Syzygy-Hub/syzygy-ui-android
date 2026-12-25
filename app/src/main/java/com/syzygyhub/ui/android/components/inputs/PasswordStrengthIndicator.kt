@@ -13,8 +13,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
-import com.syzygyhub.ui.android.theme.LocalSyzygyTheme
 import com.syzygyhub.ui.android.theme.SyzygyTheme
+import com.syzygyhub.ui.android.theme.Themed
 import com.syzygyhub.ui.android.tokens.AppTypography.caption
 
 enum class PasswordStrength(
@@ -60,45 +60,46 @@ fun PasswordStrengthIndicator(
     modifier: Modifier = Modifier,
     theme: SyzygyTheme? = null,
 ) {
-    val theme = theme ?: LocalSyzygyTheme.current
-    val strength = computePasswordStrength(password)
-    val filledSegments =
-        when (strength) {
-            PasswordStrength.WEAK -> 1
-            PasswordStrength.FAIR -> 2
-            PasswordStrength.STRONG -> 3
-            PasswordStrength.VERY_STRONG -> 4
-        }
-    val activeColor =
-        when (strength) {
-            PasswordStrength.WEAK -> MaterialTheme.colorScheme.error
-            PasswordStrength.FAIR -> MaterialTheme.colorScheme.tertiary
-            PasswordStrength.STRONG -> MaterialTheme.colorScheme.primary
-            PasswordStrength.VERY_STRONG -> MaterialTheme.colorScheme.primary
-        }
-
-    Column(modifier = modifier.fillMaxWidth()) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(theme.spacing.xs),
-        ) {
-            for (i in 0 until 4) {
-                Row(
-                    modifier =
-                        Modifier
-                            .weight(1f)
-                            .height(4.dp)
-                            .clip(RoundedCornerShape(theme.radius.xs))
-                            .background(
-                                if (i < filledSegments) activeColor else MaterialTheme.colorScheme.surfaceVariant,
-                            ),
-                ) {}
+    Themed(theme) { theme ->
+        val strength = computePasswordStrength(password)
+        val filledSegments =
+            when (strength) {
+                PasswordStrength.WEAK -> 1
+                PasswordStrength.FAIR -> 2
+                PasswordStrength.STRONG -> 3
+                PasswordStrength.VERY_STRONG -> 4
             }
+        val activeColor =
+            when (strength) {
+                PasswordStrength.WEAK -> theme.colors.error
+                PasswordStrength.FAIR -> theme.colors.warning
+                PasswordStrength.STRONG -> theme.colors.primary
+                PasswordStrength.VERY_STRONG -> theme.colors.success
+            }
+
+        Column(modifier = modifier.fillMaxWidth()) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(theme.spacing.xs),
+            ) {
+                for (i in 0 until 4) {
+                    Row(
+                        modifier =
+                            Modifier
+                                .weight(1f)
+                                .height(4.dp)
+                                .clip(RoundedCornerShape(theme.radius.xs))
+                                .background(
+                                    if (i < filledSegments) activeColor else theme.colors.surfaceTertiary,
+                                ),
+                    ) {}
+                }
+            }
+            Text(
+                text = theme.strings.passwordStrength(strength),
+                style = MaterialTheme.typography.caption,
+                color = activeColor,
+            )
         }
-        Text(
-            text = strength.label,
-            style = MaterialTheme.typography.caption,
-            color = activeColor,
-        )
     }
 }

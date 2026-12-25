@@ -20,7 +20,6 @@ import com.syzygyhub.ui.android.components.feedback.LoadingView
 import com.syzygyhub.ui.android.components.feedback.NetworkBannerAlignment
 import com.syzygyhub.ui.android.components.feedback.NetworkStatusBanner
 import com.syzygyhub.ui.android.components.feedback.ProgressBar
-import com.syzygyhub.ui.android.components.feedback.ShimmerView
 import com.syzygyhub.ui.android.components.feedback.SkeletonShape
 import com.syzygyhub.ui.android.components.feedback.SkeletonView
 import com.syzygyhub.ui.android.components.feedback.ToastVariant
@@ -53,7 +52,7 @@ private fun FeedbackPreviews() {
             ToastView(message = "Saved successfully", variant = ToastVariant.SUCCESS)
             ToastView(message = "Check your connection", variant = ToastVariant.WARNING)
             ToastView(message = "Something went wrong", variant = ToastVariant.ERROR)
-            ShimmerView()
+            SkeletonView()
             ProgressBar(progress = 0.65f)
             SkeletonView(width = 120.dp, height = 16.dp)
             SkeletonView(width = 48.dp, height = 48.dp, shape = SkeletonShape.CIRCLE)
@@ -62,7 +61,7 @@ private fun FeedbackPreviews() {
             InlineAlert(message = "Your changes were saved.", variant = InlineAlertVariant.SUCCESS)
             InlineAlert(message = "This action can't be undone.", variant = InlineAlertVariant.ERROR)
             AppSnackbar(message = "Copied to clipboard", isVisible = true, onDismiss = {})
-            NetworkStatusBanner(alignment = NetworkBannerAlignment.TOP, manualOverride = true)
+            NetworkStatusBanner(alignment = NetworkBannerAlignment.TOP, isOnline = false)
             ConfirmDialog(
                 title = "Delete item?",
                 message = "This action can't be undone.",

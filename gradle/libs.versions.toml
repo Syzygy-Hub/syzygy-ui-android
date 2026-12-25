@@ -10,9 +10,13 @@ composeBom = "2026.02.01"
 ktlint = "12.1.1"
 kotlinxCoroutinesTest = "1.9.0"
 ktlintCli = "1.5.0"
-syzygyFoundation = "3.0.0"
+robolectric = "4.16.1"
+roborazzi = "1.64.0"
 
 [libraries]
+robolectric = { group = "org.robolectric", name = "robolectric", version.ref = "robolectric" }
+roborazzi = { group = "io.github.takahirom.roborazzi", name = "roborazzi", version.ref = "roborazzi" }
+roborazzi-compose = { group = "io.github.takahirom.roborazzi", name = "roborazzi-compose", version.ref = "roborazzi" }
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 androidx-junit = { group = "androidx.test.ext", name = "junit", version.ref = "junitVersion" }
@@ -29,7 +33,6 @@ androidx-compose-material3 = { group = "androidx.compose.material3", name = "mat
 androidx-compose-material-icons-extended = { group = "androidx.compose.material", name = "material-icons-extended" }
 kotlinx-coroutines-test = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-test", version.ref = "kotlinxCoroutinesTest" }
 ktlint-cli = { group = "com.pinterest.ktlint", name = "ktlint-cli", version.ref = "ktlintCli" }
-syzygy-foundation = { group = "com.github.Syzygy-Hub", name = "syzygy-foundation-android", version.ref = "syzygyFoundation" }
 
 [plugins]
 android-library = { id = "com.android.library", version.ref = "agp" }

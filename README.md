@@ -2,7 +2,7 @@
 
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.2-7F52FF?logo=kotlin&logoColor=white)](https://kotlinlang.org)
 [![Platform](https://img.shields.io/badge/Android-API%2029%2B-3DDC84?logo=android&logoColor=white)](https://developer.android.com)
-[![Version](https://img.shields.io/badge/Version-3.0.0-blue.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/Version-3.5.0-blue.svg)](CHANGELOG.md)
 [![JitPack](https://jitpack.io/v/Syzygy-Hub/syzygy-ui-android.svg)](https://jitpack.io/#Syzygy-Hub/syzygy-ui-android)
 [![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![CI](https://github.com/Syzygy-Hub/syzygy-ui-android/actions/workflows/ci.yml/badge.svg)](https://github.com/Syzygy-Hub/syzygy-ui-android/actions/workflows/ci.yml)
@@ -18,7 +18,7 @@ Production-ready Jetpack Compose component library with Material 3 design tokens
 
 ## Role in the Syzygy Ecosystem
 
-`syzygy-ui-android` is the design system layer. It depends only on `syzygy-foundation-android` and is independently usable without adopting Core, Services or AI.
+`syzygy-ui-android` is the design system layer. It has no Syzygy dependencies and is usable without adopting Foundation, Core, Services or AI.
 
 Full ecosystem architecture: [ecosystem-fragment.md](https://github.com/Syzygy-Hub/.github/blob/main/docs/ecosystem-fragment.md)
 
@@ -26,7 +26,6 @@ Full ecosystem architecture: [ecosystem-fragment.md](https://github.com/Syzygy-H
 - Android API 29+
 - Kotlin 2.x
 - Jetpack Compose
-- syzygy-foundation-android >= 3.0.0
 
 ## Installation
 
@@ -44,82 +43,108 @@ dependencyResolutionManagement {
 In your app's `build.gradle.kts`:
 ```kotlin
 dependencies {
-    implementation("com.github.Syzygy-Hub:syzygy-ui-android:3.0.0")
+    implementation("com.github.Syzygy-Hub:syzygy-ui-android:3.5.0")
 }
 ```
 
 ## Theming
 
-syzygy-ui-android ships a runtime theme system built on Compose's `CompositionLocal`.
-
-### Providing a theme
-
-Wrap your UI in `SyzygyThemeProvider` to inject a `SyzygyTheme` into the composition:
+`SyzygyThemeProvider` supplies a `SyzygyTheme` and maps it onto Material 3's `MaterialTheme`, so Material controls, dialogs and sheets use the same colors.
 
 ```kotlin
-import com.syzygyhub.ui.android.theme.SyzygyTheme
 import com.syzygyhub.ui.android.theme.SyzygyThemeProvider
 
-SyzygyThemeProvider(theme = SyzygyTheme.dark) {
+SyzygyThemeProvider {
     PrimaryButton(text = "Hello", onClick = {})
 }
 ```
 
-### Reading the theme
+By default the theme follows the system light/dark setting and updates live. Components used without a provider do the same.
 
-Inside any composable, read the current theme via the `LocalSyzygyTheme` composition local or the convenience function:
+### Your own brand colors
+
+Give the provider your own light and dark themes with `lightTheme` and `darkTheme`; it still switches with the system. Change the brand colors with `copy`:
 
 ```kotlin
-import com.syzygyhub.ui.android.theme.LocalSyzygyTheme
-import com.syzygyhub.ui.android.theme.syzygyTheme
+import com.syzygyhub.ui.android.theme.SyzygyColors
+import com.syzygyhub.ui.android.theme.SyzygyTheme
 
-// Option A — direct access
-val theme = LocalSyzygyTheme.current
+val light = SyzygyTheme.default.copy(
+    colors = SyzygyColors.default.copy(
+        primary = Color(0xFF006B5B),
+        onPrimary = Color.White,
+        primaryMuted = Color(0xFFD5EFE9),
+        link = Color(0xFF006B5B),
+        focus = Color(0xFF006B5B),
+    ),
+)
+val dark = SyzygyTheme.dark.copy(
+    colors = SyzygyColors.dark.copy(
+        primary = Color(0xFF70DBC5),
+        onPrimary = Color(0xFF00201A),
+        primaryMuted = Color(0xFF12413A),
+        link = Color(0xFF70DBC5),
+        focus = Color(0xFF70DBC5),
+    ),
+)
 
-// Option B — convenience accessor
-val theme = syzygyTheme()
+SyzygyThemeProvider(lightTheme = light, darkTheme = dark) {
+    PrimaryButton(text = "Hello", onClick = {})
+}
 ```
 
-### Built-in themes
+The library checks contrast for its own colors only; check yours.
+
+### A fixed theme
+
+Pass `theme` to ignore the system setting. It wins over `lightTheme` and `darkTheme`.
 
 | Name | Description |
 |------|-------------|
-| `SyzygyTheme.default` | Light theme, standard radius and typography |
-| `SyzygyTheme.dark` | Dark color palette, same radius and typography as default |
+| `SyzygyTheme.default` | Light |
+| `SyzygyTheme.dark` | Dark |
 | `SyzygyTheme.highContrast` | High-contrast colors, sharp corners, heavier font weights |
 
-### Component-level override
+Every component also takes an optional `theme` parameter that overrides the theme for that component only.
 
-Every public `@Composable` in this library accepts an optional `theme: SyzygyTheme? = null` parameter. Pass a theme to override just that component without affecting the rest of the tree:
+Read the active theme with `syzygyTheme()` (or `LocalSyzygyTheme.current`).
+
+### Text
+
+All built-in English text lives in `SyzygyStrings`. Override what you need; the theme keeps following the system.
 
 ```kotlin
-PrimaryButton(
-    text = "Destructive action",
-    onClick = {},
-    theme = SyzygyTheme.highContrast,
-)
+SyzygyThemeProvider(strings = SyzygyStrings(retry = "Nochmal", cancel = "Abbrechen")) { App() }
 ```
 
-When `theme` is `null` (the default), the component reads from `LocalSyzygyTheme.current`.
+## Inputs
+
+- `CurrencyInput` uses `parseCurrencyInput(typed, locale)`: the decimal separator follows the locale, the other of "." and "," is grouping unless it is a single one followed by one or two digits at the end. Fraction digits are limited to the currency's.
+- `PhoneInput` reports `sanitizePhoneNumber(...)`: one leading "+" and up to 15 digits.
+- `OTPInput` supports SMS autofill and pasting; see `sanitizeOneTimeCode`.
+
+## Permissions
+
+The library declares `android.permission.ACCESS_NETWORK_STATE` for `NetworkStatusBanner`. `LazyImageView` needs your app to declare `INTERNET`.
 
 ## Components
 
-79 components across 9 categories (counted individually below):
+Components by category:
 
-- **Buttons:** PrimaryButton, SecondaryButton, DestructiveButton, GhostButton, IconButton, LoadingButton, AppFloatingActionButton, ButtonGroup
+- **Buttons:** PrimaryButton (with `isLoading`), SecondaryButton, DestructiveButton, GhostButton, IconButton, AppFloatingActionButton
 - **Cards:** CardView
 - **Badges:** Badge
-- **Inputs:** TextInput (with optional character counter via `maxLength`), SecureInput, SearchInput (debounced, with clear button), ToggleSwitch, CheckboxInput, RadioButtonInput, SliderInput, Dropdown, SegmentedControl, QuantityStepper, TextArea, OTPInput, TagInput, DatePickerField, TimePickerField, FormField, PasswordStrengthIndicator, SearchableDropdown (inline search/filter over `Dropdown`'s options), PhoneInput (country-code prefix selector + numeric keyboard), CurrencyInput (locale-formatted, via JDK `NumberFormat`)
-- **Display:** Avatar, DividerLine, Chip, ListRow, SectionHeader, LazyImageView, StarRatingView, CountBadge, AvatarGroup, StatsCard (aka MetricCard), RatingInput, PageControl (aka DotIndicator; syncs with `PagerView`), Accordion (managed group of `CollapsibleView`-style sections), Timeline (aka ActivityFeed), ColorSwatch
-- **Feedback:** LoadingView, EmptyStateView, ToastView, ShimmerView, ProgressBar, PullToRefresh, ErrorStateView, SkeletonView, CircularProgress, InlineAlert (aka Banner), AppSnackbar, NetworkStatusBanner (`ConnectivityManager`-driven, auto-dismissing), ConfirmDialog (preset confirm/cancel `ModalDialog`)
-- **Overlay:** ModalDialog, BottomSheet, CollapsibleView, ActionSheet, Popover, Tooltip
-- **Navigation:** BackButton, TabBar, BottomNavigationBar, AppBar, SideMenu (aka Drawer), FloatingTabBar, StepIndicator (aka WizardSteps), Breadcrumbs
-- **Layout:** KeyboardAvoidingScrollView, PagerView (presentational paged content — distinct from navigation chrome like TabBar/BottomNavigationBar), AdaptiveStack, FlowLayout, StickyHeader, SafeAreaWrapper (native `WindowInsets.safeDrawing` handling), LabeledDivider (`DividerLine` with a centered/leading/trailing text label)
+- **Inputs:** TextInput (with optional character counter via `maxLength`), SecureInput, SearchInput (debounced, with clear button), ToggleSwitch, CheckboxInput, RadioButtonInput, SliderInput, Dropdown (with `searchable` to filter by typing), SegmentedControl (single or multi select), QuantityStepper, TextArea, OTPInput, TagInput, DatePickerField, TimePickerField, FormField, PasswordStrengthIndicator, PhoneInput (country-code prefix selector + numeric keyboard), CurrencyInput (locale-formatted, via JDK `NumberFormat`)
+- **Display:** Avatar, DividerLine, Chip, ListRow, SectionHeader, LazyImageView, StarRatingView (display or input), CountBadge, AvatarGroup, StatsCard (aka MetricCard), PageControl (aka DotIndicator; syncs with `PagerView`), Accordion (one or more expandable sections), Timeline (aka ActivityFeed), ColorSwatch
+- **Feedback:** LoadingView, EmptyStateView, ToastView, ProgressBar, PullToRefresh, ErrorStateView, SkeletonView (shimmering placeholder), CircularProgress, InlineAlert (aka Banner), AppSnackbar, NetworkStatusBanner (`ConnectivityManager`-driven, auto-dismissing), ConfirmDialog (preset confirm/cancel `ModalDialog`)
+- **Overlay:** ModalDialog, BottomSheet, ActionSheet, Popover, Tooltip
+- **Navigation:** BackButton, TabBar, FloatingTabBar (with or without labels), AppBar, SideMenu (aka Drawer), StepIndicator (aka WizardSteps), Breadcrumbs
+- **Layout:** KeyboardAvoidingScrollView, PagerView (presentational paged content — distinct from navigation chrome like TabBar/FloatingTabBar), AdaptiveStack, FlowLayout, StickyHeader, SafeAreaWrapper (native `WindowInsets.safeDrawing` handling), LabeledDivider (`DividerLine` with a centered/leading/trailing text label)
 - **Transitions:** `NavigationTransitions.slideTransition(_)`, `.crossFadeTransition()`, `.slideVerticalTransition(_)`, `.modalPresentationTransition()`, `.scaleTransition()`, `.fadeThroughTransition()`
 
-**PagerView — placement note**: PagerView is a presentational paged-content component, not a navigation element. It is listed under **Layout** for that reason — wire its `onPageChange` output into your own navigator if you want navigation semantics.
+**PagerView — placement note**: PagerView is a presentational paged-content component, not a navigation element. It is listed under **Layout** for that reason — observe its `PagerState.currentPage` from your own navigator if you want navigation semantics.
 
-**NetworkStatusBanner — cross-platform note**: On iOS and Android, `NetworkStatusBanner` self-detects connectivity via first-party OS APIs (`NWPathMonitor` / `ConnectivityManager`) and requires no `isOffline` prop. On React Native and Flutter, real network detection requires a third-party package that this library deliberately does not bundle, so the banner is controlled/presentational — pass `isOffline` from your own network state.
+**NetworkStatusBanner**: reads connectivity itself; pass `isOnline` to drive it from your own network state.
 
 See [CHANGELOG.md](CHANGELOG.md) for version history.
 
@@ -127,26 +152,14 @@ See [CHANGELOG.md](CHANGELOG.md) for version history.
 
 All tokens live under `tokens/` and are consumed as object members — e.g. `Spacing.md`, `Radius.sm`. Color/typography tokens are layered on top of Material 3's own `ColorScheme`/`Typography` as extension properties.
 
-### Colors (`Colors`)
-Extension properties on Material 3's `ColorScheme`. `primary`/`secondary`/`tertiary` come from the app theme's own light/dark schemes (`ui/theme/Theme.kt`).
+### Colors
 
-| Token | Value |
-|---|---|
-| `success` | `#2E7D32` |
-| `onSuccess` | `#FFFFFF` |
-| `warning` | `#F9A825` |
-| `onWarning` | `#000000` |
-| `primaryMuted` | `primary` @ 12% over `surface` |
-| `destructiveMuted` | `error` @ 12% over `surface` |
-| `successMuted` | `success` @ 12% over `surface` |
-| `warningMuted` | `warning` @ 12% over `surface` |
-| `surfaceSecondary` | aliases `surfaceVariant` |
-| `surfaceTertiary` | `surfaceVariant` @ 60% over `surface` |
-| `textTertiary` | `onSurfaceVariant` @ 70% over `surface` |
-| `overlay` | `scrim` @ 32% (modal/sheet/popover scrim) |
-| `link` | aliases `primary` |
-| `focus` | aliases `primary` |
-| `separator` | aliases `outlineVariant` |
+Every color comes from Syzygy's shared token file, generated into the library (`SyzygyColorTokens`); read them from `syzygyTheme().colors`. The extensions in `Colors` (for example `MaterialTheme.colorScheme.success`) return the active theme's values. To regenerate:
+
+```sh
+python3 -I <syzygy .github>/engineering/tooling/tokens/generate.py android \
+  app/src/main/java/com/syzygyhub/ui/android/theme/SyzygyColorTokens.kt com.syzygyhub.ui.android.theme
+```
 
 ### Typography (`AppTypography`)
 
@@ -254,32 +267,22 @@ See the [Components](#components) list above for everything else available.
 
 ## Contributing & Releases
 
+### Tests
+
+```sh
+./gradlew :app:build
+./gradlew :app:ktlintCheck
+./gradlew :app:test
+./gradlew :app:lint
+./gradlew :app:connectedDebugAndroidTest
+```
+
+Snapshot images are in `app/src/test/snapshots`. After an intended visual change, record them again with `./gradlew :app:testDebugUnitTest -Proborazzi.record` and review the images.
+
 ### Making a release
-Releases are fully automated. To publish a new version:
-
-1. Make your changes and ensure the build passes:
-```sh
-   ./gradlew build
-   ./gradlew test
-```
-
-2. Commit with the release prefix:
-```sh
-   git commit -m "release: 1.2.0 — description of changes"
-   git push origin main
-```
-
-3. The CI pipeline will automatically:
-   - Run all tests
-   - Sync build.gradle.kts version to match the commit message
-   - Create a GitHub release with the version tag
-   - JitPack automatically publishes from the release tag
-
-### Version format
-Follow semver: `{major}.{minor}.{patch}`
-- Patch: `1.0.1` — bug fixes
-- Minor: `1.1.0` — new components or features
-- Major: `2.0.0` — breaking changes
+1. Set the same version in `syzygy.yml` and `app/build.gradle.kts`, and add a `## [x.y.z]` section to `CHANGELOG.md`.
+2. Merge to `main` and wait for CI to pass.
+3. Push a tag with the bare version (no `v`), for example `3.5.0`. The release workflow checks CI and the version, then creates the GitHub release. JitPack builds from the tag.
 
 ## License
 MIT © [Ayush Kumar Sethi](https://github.com/aks5686). See [LICENSE](LICENSE).

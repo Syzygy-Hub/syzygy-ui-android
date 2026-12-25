@@ -15,8 +15,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.syzygyhub.ui.android.components.buttons.PrimaryButton
-import com.syzygyhub.ui.android.theme.LocalSyzygyTheme
 import com.syzygyhub.ui.android.theme.SyzygyTheme
+import com.syzygyhub.ui.android.theme.Themed
 
 @Composable
 fun EmptyStateView(
@@ -28,36 +28,37 @@ fun EmptyStateView(
     onCtaClick: (() -> Unit)? = null,
     theme: SyzygyTheme? = null,
 ) {
-    val theme = theme ?: LocalSyzygyTheme.current
-    Column(
-        modifier =
-            modifier
-                .fillMaxWidth()
-                .padding(theme.spacing.lg),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(theme.spacing.sm),
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            modifier = Modifier.size(48.dp),
-        )
-        Text(
-            text = title,
-            style = MaterialTheme.typography.titleMedium,
-            textAlign = TextAlign.Center,
-        )
-        Text(
-            text = subtitle,
-            style = MaterialTheme.typography.bodyMedium,
-            textAlign = TextAlign.Center,
-        )
-        if (ctaLabel != null && onCtaClick != null) {
-            PrimaryButton(
-                text = ctaLabel,
-                onClick = onCtaClick,
-                modifier = Modifier.padding(top = theme.spacing.sm),
+    Themed(theme) { theme ->
+        Column(
+            modifier =
+                modifier
+                    .fillMaxWidth()
+                    .padding(theme.spacing.lg),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(theme.spacing.sm),
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                modifier = Modifier.size(48.dp),
             )
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleMedium,
+                textAlign = TextAlign.Center,
+            )
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.bodyMedium,
+                textAlign = TextAlign.Center,
+            )
+            if (ctaLabel != null && onCtaClick != null) {
+                PrimaryButton(
+                    text = ctaLabel,
+                    onClick = onCtaClick,
+                    modifier = Modifier.padding(top = theme.spacing.sm),
+                )
+            }
         }
     }
 }

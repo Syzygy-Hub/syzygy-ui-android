@@ -11,7 +11,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.syzygyhub.ui.android.components.navigation.AppBar
 import com.syzygyhub.ui.android.components.navigation.BackButton
-import com.syzygyhub.ui.android.components.navigation.BottomNavigationBar
 import com.syzygyhub.ui.android.components.navigation.Breadcrumbs
 import com.syzygyhub.ui.android.components.navigation.FloatingTabBar
 import com.syzygyhub.ui.android.components.navigation.StepIndicator
@@ -36,7 +35,8 @@ private fun NavigationPreviews() {
             AppBar(title = "Settings")
             BackButton(onClick = {}, modifier = Modifier.padding(Spacing.md))
             TabBar(items = previewTabItems, selection = "home", onSelectionChange = {})
-            BottomNavigationBar(
+            FloatingTabBar(
+                showLabels = false,
                 items = previewTabItems,
                 selection = "search",
                 onSelectionChange = {},

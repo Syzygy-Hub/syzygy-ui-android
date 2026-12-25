@@ -6,8 +6,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import com.syzygyhub.ui.android.theme.LocalSyzygyTheme
 import com.syzygyhub.ui.android.theme.SyzygyTheme
+import com.syzygyhub.ui.android.theme.Themed
 
 /**
  * A scrollable column that automatically insets its content to avoid the
@@ -20,13 +20,14 @@ fun KeyboardAvoidingScrollView(
     theme: SyzygyTheme? = null,
     content: @Composable () -> Unit,
 ) {
-    val theme = theme ?: LocalSyzygyTheme.current
-    Column(
-        modifier =
-            modifier
-                .verticalScroll(rememberScrollState())
-                .imePadding(),
-    ) {
-        content()
+    Themed(theme) { _ ->
+        Column(
+            modifier =
+                modifier
+                    .verticalScroll(rememberScrollState())
+                    .imePadding(),
+        ) {
+            content()
+        }
     }
 }

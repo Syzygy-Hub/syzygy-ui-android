@@ -22,7 +22,6 @@ import com.syzygyhub.ui.android.components.inputs.PhoneInput
 import com.syzygyhub.ui.android.components.inputs.QuantityStepper
 import com.syzygyhub.ui.android.components.inputs.RadioButtonInput
 import com.syzygyhub.ui.android.components.inputs.SearchInput
-import com.syzygyhub.ui.android.components.inputs.SearchableDropdown
 import com.syzygyhub.ui.android.components.inputs.SecureInput
 import com.syzygyhub.ui.android.components.inputs.SegmentedControl
 import com.syzygyhub.ui.android.components.inputs.SliderInput
@@ -88,6 +87,12 @@ private fun InputPreviews() {
                 onSelectionChange = { segment = it },
                 optionTitle = { it },
             )
+            SegmentedControl(
+                options = listOf("Bold", "Italic"),
+                selections = setOf("Bold"),
+                onSelectionsChange = {},
+                optionTitle = { it },
+            )
             QuantityStepper(value = quantity, onValueChange = { quantity = it })
             TextArea(label = "Bio", value = bioArea, onValueChange = { bioArea = it })
             OTPInput(code = otp, onCodeChange = { otp = it })
@@ -98,7 +103,8 @@ private fun InputPreviews() {
                 TextInput(label = "Email", value = text, onValueChange = { text = it })
             }
             PasswordStrengthIndicator(password = newPassword)
-            SearchableDropdown(
+            Dropdown(
+                searchable = true,
                 label = "Country",
                 selection = searchableSelection,
                 options = listOf("United States", "United Kingdom", "Ireland"),

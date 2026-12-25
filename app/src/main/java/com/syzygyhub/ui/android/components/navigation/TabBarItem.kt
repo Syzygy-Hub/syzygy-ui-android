@@ -2,7 +2,7 @@ package com.syzygyhub.ui.android.components.navigation
 
 import androidx.compose.ui.graphics.vector.ImageVector
 
-/** A single destination shown in [TabBar] or [BottomNavigationBar]. */
+/** A single destination shown in [TabBar] or [FloatingTabBar]. */
 data class TabBarItem<T>(
     val tag: T,
     val icon: ImageVector,
