@@ -20,10 +20,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentType
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.contentType
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import com.syzygyhub.ui.android.theme.SyzygyTheme
 import com.syzygyhub.ui.android.theme.Themed
@@ -65,7 +67,8 @@ val DefaultPhoneCountries =
  * A phone number text field with a tappable country-code prefix selector
  * (flag emoji + dial code) and a phone keyboard. [onValueChange] receives the number as cleaned by
  * [sanitizePhoneNumber] (empty when cleared). [onFormattedChange] receives `"{dialCode} {number}"`,
- * the number itself when it already starts with "+", or an empty string.
+ * the number itself when it already starts with "+", or an empty string. While the field is not
+ * focused it shows the number grouped by [formatPhoneNumber] for the chosen country.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -82,6 +85,7 @@ fun PhoneInput(
 ) {
     Themed(theme) { theme ->
         var expanded by remember { mutableStateOf(false) }
+        var numberFocused by remember { mutableStateOf(false) }
         val description = theme.strings.countryCode(country.name, country.dialCode)
 
         Row(modifier = modifier.fillMaxWidth()) {
@@ -130,12 +134,16 @@ fun PhoneInput(
                 },
                 label = { Text(label ?: theme.strings.phoneNumber) },
                 singleLine = true,
+                // Grouped for reading when not being edited: regrouping while typing drops keys.
+                visualTransformation =
+                    if (numberFocused) VisualTransformation.None else PhoneNumberTransformation(country.dialCode),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
                 modifier =
                     Modifier
                         .weight(1f)
                         .defaultMinSize(minHeight = 48.dp)
                         .padding(start = 8.dp)
+                        .onFocusChanged { numberFocused = it.isFocused }
                         .semantics { contentType = ContentType.PhoneNumber },
             )
         }

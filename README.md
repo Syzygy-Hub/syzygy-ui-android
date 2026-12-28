@@ -2,7 +2,7 @@
 
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.2-7F52FF?logo=kotlin&logoColor=white)](https://kotlinlang.org)
 [![Platform](https://img.shields.io/badge/Android-API%2029%2B-3DDC84?logo=android&logoColor=white)](https://developer.android.com)
-[![Version](https://img.shields.io/badge/Version-3.5.0-blue.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/Version-3.5.7-blue.svg)](CHANGELOG.md)
 [![JitPack](https://jitpack.io/v/Syzygy-Hub/syzygy-ui-android.svg)](https://jitpack.io/#Syzygy-Hub/syzygy-ui-android)
 [![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![CI](https://github.com/Syzygy-Hub/syzygy-ui-android/actions/workflows/ci.yml/badge.svg)](https://github.com/Syzygy-Hub/syzygy-ui-android/actions/workflows/ci.yml)
@@ -14,11 +14,11 @@
 
 The cross-platform design system layer of the Syzygy ecosystem — providing SyzygyTheme, runtime theme switching, and UI components across iOS, Android, React Native and Flutter.
 
-Production-ready Jetpack Compose component library with Material 3 design tokens, Dark Mode, and zero third-party dependencies.
+Production-ready Jetpack Compose component library with Material 3 design tokens, Dark Mode, and no third-party libraries beyond Jetpack.
 
 ## Role in the Syzygy Ecosystem
 
-`syzygy-ui-android` is the design system layer. It has no Syzygy dependencies and is usable without adopting Foundation, Core, Services or AI.
+`syzygy-ui-android` is the design system layer. It depends on Syzygy Foundation only (3.5.0 or later) and is usable without adopting Core, Services or AI.
 
 Full ecosystem architecture: [ecosystem-fragment.md](https://github.com/Syzygy-Hub/.github/blob/main/docs/ecosystem-fragment.md)
 
@@ -43,7 +43,7 @@ dependencyResolutionManagement {
 In your app's `build.gradle.kts`:
 ```kotlin
 dependencies {
-    implementation("com.github.Syzygy-Hub:syzygy-ui-android:3.5.0")
+    implementation("com.github.Syzygy-Hub:syzygy-ui-android:3.5.7")
 }
 ```
 
@@ -117,10 +117,25 @@ All built-in English text lives in `SyzygyStrings`. Override what you need; the 
 SyzygyThemeProvider(strings = SyzygyStrings(retry = "Nochmal", cancel = "Abbrechen")) { App() }
 ```
 
+## Screens, dates and tracking
+
+| Need | Use |
+|---|---|
+| Form checks | `FormField(label, value, rules, showErrors = submitted) { ... }` with any Foundation `ValidationRule` |
+| Loading, empty and error screens | `LoadStateView(state, retry = ::load) { value -> ... }`, `ErrorStateView(error, onRetryClick = ::load)` |
+| Paged lists | `PagedList(state, loadNext, retry) { item -> ... }`; join pages with Foundation `appendPage` |
+| Offline banner | `NetworkStatusBanner(provider)` with a Foundation `ConnectivityProvider` |
+| Dates | `SyzygyDateFormatter(locale, zone)`, `FormattedDateText(timestamp)`, `DatePickerField(..., formatter = ...)` |
+| Button tracking | `PrimaryButton(text, onClick, trackingName = "buy", logger = ..., analytics = ...)` |
+
+Nothing is logged or tracked unless you pass a logger or analytics provider, and buttons also need a `trackingName`. `LazyImageView(url, logger = ..., analytics = ...)` reports a failed load with the host and reason only.
+
+`LazyImageView` loads `http` and `https` only, in 15 seconds and 10 MB at most.
+
 ## Inputs
 
 - `CurrencyInput` uses `parseCurrencyInput(typed, locale)`: the decimal separator follows the locale, the other of "." and "," is grouping unless it is a single one followed by one or two digits at the end. Fraction digits are limited to the currency's.
-- `PhoneInput` reports `sanitizePhoneNumber(...)`: one leading "+" and up to 15 digits.
+- `PhoneInput` reports `sanitizePhoneNumber(...)`: one leading "+" and up to 15 digits. While not focused it shows the number through `formatPhoneNumber(number, dialCode)`.
 - `OTPInput` supports SMS autofill and pasting; see `sanitizeOneTimeCode`.
 
 ## Permissions

@@ -9,6 +9,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [3.5.7] - 2026-12-28
+
+### Added
+- `FormField(label, value, rules, ...)` checks Foundation `ValidationRule`s and shows the first message once the value changes or `showErrors` is set; `validationMessages`
+- `ErrorStateView(error, ...)` for a `SyzygyError`, with retry only for retryable errors
+- `NetworkStatusBanner(provider, ...)` for a Foundation `ConnectivityProvider`
+- `LoadStateView` for `LoadState`, and `PagedList` for `LoadState<Page<T>>`
+- `SyzygyDateFormatter` (Foundation `DateFormatting`), `FormattedDateText`, and `DatePickerField` with a formatter and style
+- Every button and `BackButton` can take a `trackingName`, logger and analytics provider
+- `LazyImageView` can take a logger and analytics provider for failed loads
+- `formatPhoneNumber(number)` and `formatPhoneNumber(number, dialCode)`
+- `SyzygyStateStrings` for the new text, provided through `LocalSyzygyStateStrings`
+
+### Changed
+- UI depends on Foundation (3.5.0 or later) again
+- `PhoneInput` shows the number grouped for the chosen country while it is not focused; the values it reports are unchanged
+- `LazyImageView` loads `http` and `https` only, including after redirects, in 15 seconds and 10 MB at most. Other address kinds, such as `file:`, `content:` and `data:`, no longer load and show the fallback
+
+---
+
 ## [3.5.0] - 2026-12-25
 
 ### Changed (Breaking)

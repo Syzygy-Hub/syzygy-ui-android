@@ -17,6 +17,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -26,14 +27,20 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.syzygyhub.foundation.contracts.analytics.AnalyticsEvent
+import com.syzygyhub.foundation.contracts.analytics.AnalyticsProvider
+import com.syzygyhub.foundation.contracts.analytics.AnalyticsValue
+import com.syzygyhub.foundation.contracts.logging.LoggerProtocol
 import com.syzygyhub.ui.android.components.feedback.SkeletonView
 import com.syzygyhub.ui.android.theme.SyzygyTheme
 import com.syzygyhub.ui.android.theme.Themed
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import java.io.File
 import java.io.IOException
+import java.net.MalformedURLException
 import java.net.URL
 import java.security.MessageDigest
 
@@ -125,14 +132,17 @@ internal fun evictLeastRecentlyUsed(
     }
 }
 
-private sealed interface ImageLoadState {
+internal sealed interface ImageLoadState {
     data object Loading : ImageLoadState
 
     data class Success(
         val bitmap: Bitmap,
     ) : ImageLoadState
 
-    data object Failure : ImageLoadState
+    /** [reason] is null when there was no address to load. */
+    data class Failure(
+        val reason: String?,
+    ) : ImageLoadState
 }
 
 internal const val MAX_ATTEMPTS = 2
@@ -161,57 +171,94 @@ internal suspend fun <T> retryOnIOException(
 }
 
 /**
- * Resolves [url] to a [Bitmap] via memory cache -> disk cache -> network
- * (with one retry on transient failure), populating both cache tiers on a
- * successful network fetch. Returns null if every attempt fails.
+ * Resolves [url] to a [Bitmap] via memory cache -> disk cache -> network (with one retry on
+ * transient failure), populating both cache tiers on a successful network fetch. Only `http` and
+ * `https` load, and the whole load, retry included, takes at most [timeoutMs].
  */
-private suspend fun loadBitmap(
+internal suspend fun loadImage(
     context: Context,
     url: String,
-): Bitmap? {
-    val key = ImageCache.hashUrl(url)
+    timeoutMs: Long = IMAGE_TIMEOUT_MS,
+    maxBytes: Long = MAX_IMAGE_BYTES,
+): ImageLoadState =
+    // On a real dispatcher, so the time limit runs on the wall clock.
+    withContext(Dispatchers.IO) {
+        val address = webAddress(url) ?: return@withContext ImageLoadState.Failure("unsupported_address")
+        val key = ImageCache.hashUrl(url)
 
-    ImageCache.getMemory(key)?.let { return it }
+        ImageCache.getMemory(key)?.let { return@withContext ImageLoadState.Success(it) }
 
-    val diskHit =
-        withContext(Dispatchers.IO) {
-            val file = ImageCache.diskFile(context, key)
-            if (file.exists()) {
-                // Touch on read so eviction order reflects last-*used*, not
-                // just last-written — a frequently redisplayed image should
-                // outlive one loaded once and never shown again.
-                file.setLastModified(System.currentTimeMillis())
-                BitmapFactory.decodeFile(file.absolutePath)
-            } else {
-                null
+        val file = ImageCache.diskFile(context, key)
+        if (file.exists()) {
+            // Touch on read so eviction order reflects last-*used*, not
+            // just last-written — a frequently redisplayed image should
+            // outlive one loaded once and never shown again.
+            file.setLastModified(System.currentTimeMillis())
+            BitmapFactory.decodeFile(file.absolutePath)?.let {
+                ImageCache.putMemory(key, it)
+                return@withContext ImageLoadState.Success(it)
             }
         }
-    if (diskHit != null) {
-        ImageCache.putMemory(key, diskHit)
-        return diskHit
+
+        withTimeoutOrNull(timeoutMs) { fetchImage(context, key, address, timeoutMs, maxBytes) }
+            ?: ImageLoadState.Failure("timeout")
     }
 
-    return retryOnIOException(MAX_ATTEMPTS, RETRY_BACKOFF_MS) {
-        val bytes =
-            withContext(Dispatchers.IO) {
-                URL(url).openStream().use { it.readBytes() }
-            }
-        val bitmap =
-            BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
-                ?: throw IOException("Failed to decode bitmap from $url")
-        ImageCache.putMemory(key, bitmap)
-        withContext(Dispatchers.IO) {
+private suspend fun fetchImage(
+    context: Context,
+    key: String,
+    address: URL,
+    timeoutMs: Long,
+    maxBytes: Long,
+): ImageLoadState {
+    var reason = "network_error"
+    return try {
+        retryOnIOException(MAX_ATTEMPTS, RETRY_BACKOFF_MS) {
             try {
-                ImageCache.diskFile(context, key).writeBytes(bytes)
-                evictLeastRecentlyUsed(ImageCache.diskCacheDir(context), MAX_DISK_CACHE_BYTES)
-            } catch (e: IOException) {
-                // Best-effort: a disk-cache write failure (e.g. storage
-                // full) shouldn't fail the load — the bitmap is already
-                // decoded and memory-cached.
+                val bytes = downloadImage(address, maxBytes, timeoutMs)
+                val bitmap =
+                    BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+                        ?: throw ImageLoadException("invalid_image")
+                ImageCache.putMemory(key, bitmap)
+                try {
+                    ImageCache.diskFile(context, key).writeBytes(bytes)
+                    evictLeastRecentlyUsed(ImageCache.diskCacheDir(context), MAX_DISK_CACHE_BYTES)
+                } catch (e: IOException) {
+                    // Best-effort: a disk-cache write failure (e.g. storage
+                    // full) shouldn't fail the load — the bitmap is already
+                    // decoded and memory-cached.
+                }
+                ImageLoadState.Success(bitmap)
+            } catch (e: ImageLoadException) {
+                reason = e.reason
+                throw e
             }
-        }
-        bitmap
+        } ?: ImageLoadState.Failure(reason)
+    } catch (e: ImageRefused) {
+        ImageLoadState.Failure(e.reason)
     }
+}
+
+/** A warning and an event with the host and the reason only, never the full address. */
+internal fun reportImageFailure(
+    url: String,
+    reason: String,
+    logger: LoggerProtocol?,
+    analytics: AnalyticsProvider?,
+) {
+    val host =
+        try {
+            URL(url).host
+        } catch (e: MalformedURLException) {
+            ""
+        }
+    logger?.warning("Image load failed", mapOf("host" to host, "reason" to reason))
+    analytics?.track(
+        AnalyticsEvent(
+            "image_load_failed",
+            mapOf("host" to AnalyticsValue.of(host), "reason" to AnalyticsValue.of(reason)),
+        ),
+    )
 }
 
 /**
@@ -220,6 +267,9 @@ private suspend fun loadBitmap(
  * dependency. Shows a [SkeletonView] placeholder while loading and a
  * fallback glyph if the load ultimately fails. A new [url] starts a fresh load, so an earlier
  * failure does not stick. [contentDescription] is null for decorative images.
+ *
+ * Only `http` and `https` addresses load, including after redirects; the whole load takes at most
+ * 15 seconds and 10 MB. Anything else shows the fallback.
  *
  * Cancellation: the fetch runs inside [LaunchedEffect] keyed on [url].
  * Compose cancels a `LaunchedEffect`'s coroutine whenever its key changes or
@@ -236,17 +286,53 @@ fun LazyImageView(
     contentDescription: String? = null,
     theme: SyzygyTheme? = null,
 ) {
+    ImageContent(url, modifier, contentScale, contentDescription, theme, logger = null, analytics = null)
+}
+
+/**
+ * [LazyImageView] that reports a failed load: a warning to [logger] and an `image_load_failed` event
+ * to [analytics], each with the `host` and `reason` only.
+ */
+@Composable
+fun LazyImageView(
+    url: String?,
+    logger: LoggerProtocol?,
+    analytics: AnalyticsProvider? = null,
+    modifier: Modifier = Modifier,
+    contentScale: ContentScale = ContentScale.Crop,
+    contentDescription: String? = null,
+    theme: SyzygyTheme? = null,
+) {
+    ImageContent(url, modifier, contentScale, contentDescription, theme, logger, analytics)
+}
+
+@Composable
+private fun ImageContent(
+    url: String?,
+    modifier: Modifier,
+    contentScale: ContentScale,
+    contentDescription: String?,
+    theme: SyzygyTheme?,
+    logger: LoggerProtocol?,
+    analytics: AnalyticsProvider?,
+) {
     Themed(theme) { theme ->
         val context = LocalContext.current
         var state by remember(url) { mutableStateOf<ImageLoadState>(ImageLoadState.Loading) }
 
+        val currentLogger by rememberUpdatedState(logger)
+        val currentAnalytics by rememberUpdatedState(analytics)
+
         LaunchedEffect(url) {
             if (url.isNullOrBlank()) {
-                state = ImageLoadState.Failure
+                state = ImageLoadState.Failure(null)
                 return@LaunchedEffect
             }
-            val bitmap = loadBitmap(context, url)
-            state = if (bitmap != null) ImageLoadState.Success(bitmap) else ImageLoadState.Failure
+            val result = loadImage(context, url)
+            if (result is ImageLoadState.Failure && result.reason != null) {
+                reportImageFailure(url, result.reason, currentLogger, currentAnalytics)
+            }
+            state = result
         }
 
         when (val current = state) {

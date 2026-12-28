@@ -16,7 +16,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.syzygyhub.foundation.errors.SyzygyError
+import com.syzygyhub.foundation.errors.isRetryable
 import com.syzygyhub.ui.android.components.buttons.PrimaryButton
+import com.syzygyhub.ui.android.theme.LocalSyzygyStateStrings
 import com.syzygyhub.ui.android.theme.SyzygyTheme
 import com.syzygyhub.ui.android.theme.Themed
 
@@ -35,6 +38,20 @@ fun ErrorStateView(
     retryLabel: String? = null,
     theme: SyzygyTheme? = null,
 ) {
+    ErrorContent(title, subtitle, onRetryClick, modifier, icon, retryLabel, theme)
+}
+
+/** The layout shared by both error views; there is no button without [onRetryClick]. */
+@Composable
+private fun ErrorContent(
+    title: String,
+    subtitle: String,
+    onRetryClick: (() -> Unit)?,
+    modifier: Modifier,
+    icon: ImageVector,
+    retryLabel: String?,
+    theme: SyzygyTheme?,
+) {
     Themed(theme) { theme ->
         Column(
             modifier =
@@ -52,11 +69,37 @@ fun ErrorStateView(
             )
             Text(text = title, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
             Text(text = subtitle, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
-            PrimaryButton(
-                text = retryLabel ?: theme.strings.retry,
-                onClick = onRetryClick,
-                modifier = Modifier.padding(top = theme.spacing.sm),
-            )
+            if (onRetryClick != null) {
+                PrimaryButton(
+                    text = retryLabel ?: theme.strings.retry,
+                    onClick = onRetryClick,
+                    modifier = Modifier.padding(top = theme.spacing.sm),
+                )
+            }
         }
     }
+}
+
+/**
+ * The error view for a Foundation [SyzygyError]: its message under "Something went wrong". The retry
+ * button shows only when the error [isRetryable] and [onRetryClick] is given.
+ */
+@Composable
+fun ErrorStateView(
+    error: SyzygyError,
+    modifier: Modifier = Modifier,
+    onRetryClick: (() -> Unit)? = null,
+    icon: ImageVector = Icons.Filled.ErrorOutline,
+    retryLabel: String? = null,
+    theme: SyzygyTheme? = null,
+) {
+    ErrorContent(
+        title = LocalSyzygyStateStrings.current.somethingWentWrong,
+        subtitle = error.message,
+        onRetryClick = onRetryClick.takeIf { error.isRetryable },
+        modifier = modifier,
+        icon = icon,
+        retryLabel = retryLabel,
+        theme = theme,
+    )
 }
