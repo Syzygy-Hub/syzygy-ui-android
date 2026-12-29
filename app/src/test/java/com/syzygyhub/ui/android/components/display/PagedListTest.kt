@@ -78,6 +78,17 @@ class PagedListTest {
     }
 
     @Test
+    fun aReloadedPageAsksAgain() {
+        list()
+        show(LoadState.Loaded(page(1)))
+        assertEquals(1, asked)
+
+        show(state.startLoading())
+        show(appendPage(state, page(1)))
+        assertEquals(2, asked)
+    }
+
+    @Test
     fun aRowOutOfSightDoesNotAsk() {
         list(height = 200)
         show(LoadState.Loaded(page(1, size = 20, total = 40)))

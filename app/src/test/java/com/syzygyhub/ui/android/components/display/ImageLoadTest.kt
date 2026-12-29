@@ -44,6 +44,10 @@ class ImageLoadTest {
                 }
                 "/moved" -> out.head("302 Found", "Location: /ok?moved")
                 "/to-file" -> out.head("302 Found", "Location: file:///etc/hosts")
+                "/created" -> {
+                    out.head("203 Non-Authoritative Information", "Content-Length: ${png.size}")
+                    out.write(png)
+                }
                 "/loop" -> out.head("302 Found", "Location: /loop")
                 "/declared" -> out.head("200 OK", "Content-Length: ${limit + 1}")
                 "/undeclared" -> {
@@ -93,8 +97,8 @@ class ImageLoadTest {
     fun onlyHttpAndHttpsLoadAlsoAfterARedirect() {
         listOf("file:///etc/hosts", "ftp://h.test/a.png", "content://media/1", "data:image/png;base64,AA==", "x")
             .forEach { assertEquals(it, ImageLoadState.Failure("unsupported_address"), load(it)) }
-        assertEquals("unsupported_address", reason("/to-file"))
-        assertEquals("too_many_redirects", reason("/loop"))
+        assertEquals("redirect", reason("/to-file"))
+        assertEquals("redirect", reason("/loop"))
     }
 
     @Test
@@ -116,10 +120,32 @@ class ImageLoadTest {
     }
 
     @Test
-    fun aBadReplyIsRetriedOnce() {
+    fun anHttpStatusErrorIsNotRetriedButABadImageIsRetriedOnce() {
         assertEquals("http_status", reason("/missing"))
+        assertEquals(1, server.requests.get())
         assertEquals("invalid_image", reason("/text"))
-        assertEquals(4, server.requests.get())
+        assertEquals(3, server.requests.get())
+    }
+
+    @Test
+    fun anySuccessStatusLoads() {
+        assertTrue(load("${server.base}/created") is ImageLoadState.Success)
+    }
+
+    @Test
+    fun anAddressWithNoHostOrLeadingWhiteSpaceIsUnsupported() {
+        listOf("http:///a.png", " ${server.base}/ok", "\n${server.base}/ok", "\u00a0${server.base}/ok")
+            .forEach { assertEquals(it, ImageLoadState.Failure("unsupported_address"), load(it)) }
+        assertEquals(0, server.requests.get())
+    }
+
+    @Test
+    fun theHostIsReportedWithoutIpv6Brackets() {
+        val logger = RecordingLogger()
+
+        reportImageFailure("http://[::1]:8080/a.png", "network", logger, null)
+
+        assertEquals("::1", logger.entries.single().metadata["host"])
     }
 
     @Test
@@ -140,11 +166,11 @@ class ImageLoadTest {
 
         val entry = logger.entries.single()
         assertEquals(LogLevel.WARNING, entry.level)
-        assertEquals(mapOf("host" to "127.0.0.1", "reason" to "network_error"), entry.metadata)
+        assertEquals(mapOf("host" to "127.0.0.1", "reason" to "network"), entry.metadata)
         assertEquals("Image load failed", entry.message)
         assertEquals("image_load_failed", analytics.events.single().name)
         assertEquals(
-            mapOf("host" to AnalyticsValue.of("127.0.0.1"), "reason" to AnalyticsValue.of("network_error")),
+            mapOf("host" to AnalyticsValue.of("127.0.0.1"), "reason" to AnalyticsValue.of("network")),
             analytics.events.single().properties,
         )
     }

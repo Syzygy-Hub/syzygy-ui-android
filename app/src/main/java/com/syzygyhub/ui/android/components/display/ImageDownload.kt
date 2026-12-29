@@ -9,6 +9,7 @@ import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.MalformedURLException
+import java.net.SocketTimeoutException
 import java.net.URL
 
 internal const val MAX_IMAGE_BYTES = 10L * 1024 * 1024
@@ -28,12 +29,27 @@ internal class ImageLoadException(
 ) : IOException(reason, cause)
 
 /** [address] as an `http` or `https` URL with a host, or null for anything else. */
-internal fun webAddress(address: String): URL? =
-    try {
+internal fun webAddress(address: String): URL? {
+    // URL() would trim leading white space and accept the rest.
+    val first = address.firstOrNull() ?: return null
+    if (first <= ' ' || first.isWhitespace()) return null
+    return try {
         URL(address).takeIf { (it.protocol == "http" || it.protocol == "https") && it.host.isNotEmpty() }
     } catch (e: MalformedURLException) {
         null
     }
+}
+
+/** The address [location] sends the load on to; it must be an `http` or `https` one. */
+private fun redirectTarget(
+    from: URL,
+    location: String,
+): URL =
+    try {
+        webAddress(URL(from, location).toString())
+    } catch (e: MalformedURLException) {
+        null
+    } ?: throw ImageRefused("redirect")
 
 /** Downloads run apart from their caller, so a stalled socket cannot hold up a cancellation. */
 private val downloads = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -68,10 +84,13 @@ private class Download(
                 open.readTimeout = timeoutMs
                 val status = open.responseCode
                 if (status in 300..399) {
-                    val location = open.getHeaderField("Location") ?: throw ImageLoadException("http_status")
-                    url = webAddress(URL(url, location).toString()) ?: throw ImageRefused("unsupported_address")
+                    val location = open.getHeaderField("Location") ?: throw ImageRefused("http_status")
+                    url = redirectTarget(url, location)
+                } else if (status < 0) {
+                    // Not an HTTP reply.
+                    throw ImageLoadException("network")
                 } else if (status !in 200..299) {
-                    throw ImageLoadException("http_status")
+                    throw ImageRefused("http_status")
                 } else {
                     return body(open).also { finished = true }
                 }
@@ -79,7 +98,7 @@ private class Download(
                 if (!finished) open.disconnect()
             }
         }
-        throw ImageRefused("too_many_redirects")
+        throw ImageRefused("redirect")
     }
 
     private fun body(open: HttpURLConnection): ByteArray {
@@ -117,11 +136,13 @@ internal suspend fun downloadImage(
                 Result.failure(e)
             } catch (e: ImageLoadException) {
                 Result.failure(e)
+            } catch (e: SocketTimeoutException) {
+                Result.failure(ImageLoadException("timeout", e))
             } catch (e: IOException) {
-                Result.failure(ImageLoadException("network_error", e))
+                Result.failure(ImageLoadException("network", e))
             } catch (e: RuntimeException) {
                 // For example SecurityException without the INTERNET permission.
-                Result.failure(ImageLoadException("network_error", e))
+                Result.failure(ImageLoadException("network", e))
             }
         }
     try {

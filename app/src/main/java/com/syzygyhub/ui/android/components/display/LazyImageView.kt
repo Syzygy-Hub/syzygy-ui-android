@@ -172,7 +172,7 @@ internal suspend fun <T> retryOnIOException(
 
 /**
  * Resolves [url] to a [Bitmap] via memory cache -> disk cache -> network (with one retry on
- * transient failure), populating both cache tiers on a successful network fetch. Only `http` and
+ * transient failure, never after an HTTP status error), populating both cache tiers on a successful network fetch. Only `http` and
  * `https` load, and the whole load, retry included, takes at most [timeoutMs].
  */
 internal suspend fun loadImage(
@@ -211,7 +211,7 @@ private suspend fun fetchImage(
     timeoutMs: Long,
     maxBytes: Long,
 ): ImageLoadState {
-    var reason = "network_error"
+    var reason = "network"
     return try {
         retryOnIOException(MAX_ATTEMPTS, RETRY_BACKOFF_MS) {
             try {
@@ -248,7 +248,7 @@ internal fun reportImageFailure(
 ) {
     val host =
         try {
-            URL(url).host
+            URL(url).host.removeSurrounding("[", "]")
         } catch (e: MalformedURLException) {
             ""
         }

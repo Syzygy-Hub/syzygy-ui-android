@@ -58,4 +58,43 @@ class PhoneNumberFormatTest {
         assertEquals(shown.text.length, shown.offsetMapping.originalToTransformed(10))
         assertEquals("+4420", PhoneNumberTransformation("+44").filter(AnnotatedString("+4420")).text.text)
     }
+
+    @Test
+    fun `any decimal digit counts and is shown as ASCII, superscripts do not`() {
+        // Full-width, Arabic-Indic and (two UTF-16 units each) mathematical digits.
+        listOf("\uFF19\uFF18765\u0664\u0663210", "\uD835\uDFD7\uD835\uDFD6765\u0664\u0663210").forEach {
+            assertEquals("98765 43210", formatPhoneNumber(it, "+91"))
+            assertEquals("(987) 654 - 3210", formatPhoneNumber(it))
+            assertEquals("9876543210", sanitizePhoneNumber(it))
+        }
+        assertEquals("123 4567", formatPhoneNumber("123\u00B24567", "+49"))
+    }
+
+    @Test
+    fun `a number starting with a plus is unchanged and one with no digits is empty`() {
+        listOf("+44 7911", "  ((+4479", "\uFF0B447911123456", " (\uFF0B1").forEach {
+            assertEquals(it, formatPhoneNumber(it, "+44"))
+            assertEquals(it, formatPhoneNumber(it))
+        }
+        assertEquals("+", formatPhoneNumber("+"))
+        assertEquals("+", formatPhoneNumber("+", "+91"))
+        val arabicIndic = "\u0669\u0668\u0667\u0666\u0665\u0664\u0663\u0662\u0661\u0660"
+        assertEquals("(987) 654 - 3210", formatPhoneNumber(arabicIndic))
+        listOf("", "abc", "( ) -", "\u00B2").forEach {
+            assertEquals("", formatPhoneNumber(it, "+91"))
+            assertEquals("", formatPhoneNumber(it))
+        }
+    }
+
+    @Test
+    fun `the field shows other digits as ASCII also while it is focused`() {
+        val typed = AnnotatedString("\uD835\uDFD7\uFF18")
+        val shown = PhoneNumberTransformation("+91", grouped = false).filter(typed)
+
+        assertEquals("98", shown.text.text)
+        assertEquals(1, shown.offsetMapping.originalToTransformed(2))
+        assertEquals(2, shown.offsetMapping.originalToTransformed(3))
+        assertEquals(2, shown.offsetMapping.transformedToOriginal(1))
+        assertEquals(3, shown.offsetMapping.transformedToOriginal(2))
+    }
 }

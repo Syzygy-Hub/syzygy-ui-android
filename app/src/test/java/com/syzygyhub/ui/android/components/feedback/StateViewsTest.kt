@@ -82,6 +82,24 @@ class StateViewsTest {
         compose.onNodeWithText("Value one").assertIsDisplayed()
         compose.onNodeWithText("Not allowed").assertIsDisplayed()
         compose.onNodeWithText("Something went wrong").assertDoesNotExist()
+        compose.onNodeWithText("Retry").assertDoesNotExist()
+    }
+
+    @Test
+    fun theNoticeAboveAValueOffersRetryForARetryableError() {
+        var state by mutableStateOf<LoadState<String>>(LoadState.Failed(retryable, "one"))
+        var action by mutableStateOf<(() -> Unit)?>(null)
+        var retries = 0
+        compose.setContent { LoadStateView(state, retry = action) { Text("Value $it") } }
+        compose.onNodeWithText("It broke").assertIsDisplayed()
+        compose.onNodeWithText("Retry").assertDoesNotExist()
+
+        action = { retries++ }
+        compose.onNodeWithText("Retry").performClick()
+        assertEquals(1, retries)
+
+        state = LoadState.Failed(permanent, "one")
+        compose.onNodeWithText("Retry").assertDoesNotExist()
     }
 
     @Test

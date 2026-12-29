@@ -76,6 +76,9 @@ class FormAndPhoneFieldTest {
         compose.onNodeWithText("Required").assertIsDisplayed()
         compose.onNodeWithText("Needs an @").assertDoesNotExist()
 
+        error = ""
+        compose.onNodeWithText("Required").assertIsDisplayed()
+
         error = "Taken"
         compose.onNodeWithText("Taken").assertIsDisplayed()
         compose.onNodeWithText("Required").assertDoesNotExist()

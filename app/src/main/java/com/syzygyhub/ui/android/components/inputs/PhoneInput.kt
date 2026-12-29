@@ -25,7 +25,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.contentType
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import com.syzygyhub.ui.android.theme.SyzygyTheme
 import com.syzygyhub.ui.android.theme.Themed
@@ -135,8 +134,7 @@ fun PhoneInput(
                 label = { Text(label ?: theme.strings.phoneNumber) },
                 singleLine = true,
                 // Grouped for reading when not being edited: regrouping while typing drops keys.
-                visualTransformation =
-                    if (numberFocused) VisualTransformation.None else PhoneNumberTransformation(country.dialCode),
+                visualTransformation = PhoneNumberTransformation(country.dialCode, grouped = !numberFocused),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
                 modifier =
                     Modifier

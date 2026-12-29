@@ -37,13 +37,14 @@ fun FormField(
             Text(text = label, style = MaterialTheme.typography.labelMedium)
             Spacer(modifier = Modifier.height(theme.spacing.xs))
             content()
-            val message = error ?: helperText
+            val explicit = error?.ifEmpty { null }
+            val message = explicit ?: helperText
             if (message != null) {
                 Text(
                     text = message,
                     style = MaterialTheme.typography.caption,
                     color =
-                        if (error != null) {
+                        if (explicit != null) {
                             MaterialTheme.colorScheme.error
                         } else {
                             MaterialTheme.colorScheme.onSurfaceVariant
@@ -63,7 +64,7 @@ fun <T> validationMessages(
 /**
  * A [FormField] that checks [value] against [rules] and shows the first message once [value] has
  * changed from what it was at first, or at once when [showErrors] is true (set it on submit). An
- * explicit [error] wins over the rules.
+ * explicit [error] wins over the rules; an empty one counts as none.
  */
 @Composable
 fun <T> FormField(
@@ -85,7 +86,7 @@ fun <T> FormField(
     FormField(
         label = label,
         modifier = modifier,
-        error = error ?: ruleMessage,
+        error = error?.ifEmpty { null } ?: ruleMessage,
         helperText = helperText,
         theme = theme,
         content = content,

@@ -66,12 +66,13 @@ class ButtonTrackingTest {
                 PrimaryButton("Unnamed", { taps++ }, null, logger = logger, analytics = analytics)
                 PrimaryButton("Off", { taps++ }, "off", enabled = false, logger = logger, analytics = analytics)
                 SecondaryButton("Plain", { taps++ })
+                GhostButton("Blank", { taps++ }, "  ", logger = logger, analytics = analytics)
             }
         }
 
-        listOf("Unnamed", "Off", "Plain").forEach { compose.onNodeWithText(it).performClick() }
+        listOf("Unnamed", "Off", "Plain", "Blank").forEach { compose.onNodeWithText(it).performClick() }
 
-        assertEquals(2, taps)
+        assertEquals(3, taps)
         assertEquals(0, logger.entries.size)
         assertEquals(0, analytics.events.size)
     }

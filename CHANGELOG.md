@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-## [3.5.7] - 2026-12-28
+## [3.5.7] - 2026-12-29
 
 ### Added
 - `FormField(label, value, rules, ...)` checks Foundation `ValidationRule`s and shows the first message once the value changes or `showErrors` is set; `validationMessages`
@@ -26,6 +26,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - UI depends on Foundation (3.5.0 or later) again
 - `PhoneInput` shows the number grouped for the chosen country while it is not focused; the values it reports are unchanged
 - `LazyImageView` loads `http` and `https` only, including after redirects, in 15 seconds and 10 MB at most. Other address kinds, such as `file:`, `content:` and `data:`, no longer load and show the fallback
+- A failed load is reported as `network` or `redirect` for network failures and refused or too many redirects; an HTTP status error is not retried; the host is reported without IPv6 brackets
+- The `LoadStateView` notice above a value has a retry button for retryable errors
+- `formatPhoneNumber(number)` counts any Unicode decimal digit and shows it as ASCII, returns a number starting with "+" or the full-width plus unchanged, and gives an empty string for text with no digits
+- An explicit `FormField` error of `""` counts as none
 
 ---
 
@@ -224,6 +228,9 @@ No CI/lint carry-over fixes were needed for this release — Android's ktlint se
 
 - Initial release.
 
+[Unreleased]: https://github.com/Syzygy-Hub/syzygy-ui-android/compare/3.5.7...HEAD
+[3.5.7]: https://github.com/Syzygy-Hub/syzygy-ui-android/compare/3.5.0...3.5.7
+[3.5.0]: https://github.com/Syzygy-Hub/syzygy-ui-android/compare/3.0.0...3.5.0
 [3.0.0]: https://github.com/Syzygy-Hub/syzygy-ui-android/compare/2.5.0...3.0.0
 [2.5.0]: https://github.com/Syzygy-Hub/syzygy-ui-android/compare/2.4.0...2.5.0
 [2.4.0]: https://github.com/Syzygy-Hub/syzygy-ui-android/compare/2.3.0...2.4.0
