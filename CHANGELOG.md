@@ -31,6 +31,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `formatPhoneNumber(number)` counts any Unicode decimal digit and shows it as ASCII, returns a number starting with "+" or the full-width plus unchanged, and gives an empty string for text with no digits
 - An explicit `FormField` error of `""` counts as none
 
+### Fixed
+- In very large text, titles in `AppBar` and `SectionHeader` and the labels of `SegmentedControl` no longer break in the middle of a word: they shrink as far as needed, never below their normal size, and a `SectionHeader` action moves below a title it does not fit beside
+- In very large text, `PhoneInput` puts the country code above the number, so neither is cut off
+- A long field label stays on one line, so it no longer covers the value
+- `LabeledDivider` keeps its lines beside a long label
+- `Chip` has the same height with and without a remove button, and `FlowLayout` centers items of different heights
+- `Timeline` dots are centered on the title, and titles line up when only some items have an icon
+- `Popover` has a thin border, and the ring of a selected `ColorSwatch` has a gap, so both can be seen in light mode
+
 ---
 
 ## [3.5.0] - 2026-12-25

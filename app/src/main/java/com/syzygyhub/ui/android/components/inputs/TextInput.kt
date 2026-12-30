@@ -12,6 +12,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.syzygyhub.ui.android.components.layout.FieldLabel
 import com.syzygyhub.ui.android.theme.SyzygyTheme
 import com.syzygyhub.ui.android.theme.Themed
 import com.syzygyhub.ui.android.tokens.AppTypography.caption
@@ -35,7 +36,7 @@ fun TextInput(
             OutlinedTextField(
                 value = value,
                 onValueChange = onValueChange,
-                label = { Text(label) },
+                label = { FieldLabel(label) },
                 modifier =
                     Modifier
                         .fillMaxWidth()

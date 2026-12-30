@@ -314,6 +314,10 @@ The reported `reason` is one of `unsupported_address`, `redirect`, `too_large`, 
 - Any Unicode decimal digit counts and is shown as ASCII; superscripts are not digits. `formatPhoneNumber` returns the text unchanged when it starts with "+" or the full-width plus (ignoring white space and "(") and gives an empty string when there are no digits.
 - `OTPInput` supports SMS autofill and pasting; see `sanitizeOneTimeCode`.
 
+### Large text
+
+Components follow the user's text size. Where a word would no longer fit in very large text, it shrinks, but never below its normal size, and `SectionHeader` and `PhoneInput` stack their parts. Snapshots at double text size are in `app/src/test/snapshots/large_text_*.png`.
+
 ## Platform Notes
 
 The library declares `android.permission.ACCESS_NETWORK_STATE` for `NetworkStatusBanner`. `LazyImageView` needs your app to declare `INTERNET`.

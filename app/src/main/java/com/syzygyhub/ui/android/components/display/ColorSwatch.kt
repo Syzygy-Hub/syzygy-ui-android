@@ -72,7 +72,10 @@ fun ColorSwatch(
                         .background(color)
                         .then(
                             if (isSelected) {
-                                Modifier.border(SelectionBorderWidth, MaterialTheme.colorScheme.primary, clipShape)
+                                // A gap keeps the ring visible on a swatch of a similar color.
+                                Modifier
+                                    .border(SelectionBorderWidth, MaterialTheme.colorScheme.primary, clipShape)
+                                    .border(SelectionBorderWidth * 2, MaterialTheme.colorScheme.surface, clipShape)
                             } else {
                                 Modifier
                             },

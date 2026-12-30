@@ -10,10 +10,15 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.RoborazziOptions
@@ -30,6 +35,7 @@ import com.syzygyhub.ui.android.components.display.Accordion
 import com.syzygyhub.ui.android.components.display.AccordionSection
 import com.syzygyhub.ui.android.components.display.AvatarGroup
 import com.syzygyhub.ui.android.components.display.Chip
+import com.syzygyhub.ui.android.components.display.ColorSwatch
 import com.syzygyhub.ui.android.components.display.ListRow
 import com.syzygyhub.ui.android.components.display.PageControl
 import com.syzygyhub.ui.android.components.display.SectionHeader
@@ -62,6 +68,8 @@ import com.syzygyhub.ui.android.components.inputs.SegmentedControl
 import com.syzygyhub.ui.android.components.inputs.SliderInput
 import com.syzygyhub.ui.android.components.inputs.TextInput
 import com.syzygyhub.ui.android.components.inputs.ToggleSwitch
+import com.syzygyhub.ui.android.components.layout.FlowLayout
+import com.syzygyhub.ui.android.components.layout.LabeledDivider
 import com.syzygyhub.ui.android.components.navigation.AppBar
 import com.syzygyhub.ui.android.components.navigation.BackButton
 import com.syzygyhub.ui.android.components.navigation.Breadcrumbs
@@ -71,6 +79,7 @@ import com.syzygyhub.ui.android.components.navigation.TabBar
 import com.syzygyhub.ui.android.components.navigation.TabBarItem
 import com.syzygyhub.ui.android.components.overlay.ActionSheet
 import com.syzygyhub.ui.android.components.overlay.ActionSheetAction
+import com.syzygyhub.ui.android.components.overlay.Popover
 import com.syzygyhub.ui.android.theme.SyzygyTheme
 import com.syzygyhub.ui.android.theme.SyzygyThemeProvider
 import org.junit.Rule
@@ -99,14 +108,17 @@ class SnapshotTest {
 
     private fun gallery(
         name: String,
+        fontScale: Float = 1f,
         content: @Composable () -> Unit,
     ) = themes.forEach { (mode, theme) ->
         captureRoboImage("src/test/snapshots/${name}_$mode.png", options) {
-            SyzygyThemeProvider(theme = theme) {
-                Column(
-                    modifier = Modifier.fillMaxSize().background(theme.colors.background).padding(12.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) { content() }
+            CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, fontScale)) {
+                SyzygyThemeProvider(theme = theme) {
+                    Column(
+                        modifier = Modifier.fillMaxSize().background(theme.colors.background).padding(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) { content() }
+                }
             }
         }
     }
@@ -196,6 +208,39 @@ class SnapshotTest {
             FloatingTabBar(tabs, "me", {}, showLabels = false)
             TabBar(tabs, "home", {})
         }
+
+    /** Double text size on a narrow phone, where words and controls run out of room first. */
+    @Test
+    @Config(qualifiers = "w360dp-h1100dp-xhdpi")
+    fun large_text() =
+        gallery("large_text", fontScale = 2f) {
+            AppBar(
+                title = "Assistant",
+                navigationIcon = { BackButton(onClick = {}) },
+                actions = { GhostButton(text = "Clear chat", onClick = {}) },
+            )
+            SectionHeader(title = "Notifications", actionLabel = "Reset all", onActionClick = {})
+            SegmentedControl(listOf("System", "Light", "Dark"), "Light", {}, { it })
+            PhoneInput(DefaultPhoneCountries.first(), "9876543210", {}, {})
+            CurrencyInput(label = "Monthly spending limit for all", value = 12.0, onValueChange = {}, locale = Locale.US)
+            LabeledDivider("Or continue with another account")
+            FlowLayout {
+                Chip(text = "Kotlin")
+                Chip(text = "Compose", onRemove = {})
+                ColorSwatch(SyzygyTheme.default.colors.primary, isSelected = true)
+            }
+            Timeline(listOf(TimelineItem("Ordered", "Paid by card"), TimelineItem("Shipped", icon = Icons.Filled.Home)))
+        }
+
+    @Test
+    fun popover_light() = screen("popover_light", SyzygyTheme.default) { Popover() }
+
+    @Test
+    fun popover_dark() = screen("popover_dark", SyzygyTheme.dark) { Popover() }
+
+    @Composable
+    private fun Popover() =
+        Popover(isVisible = true, onDismissRequest = {}, offset = IntOffset(40, 400)) { Text("Popover") }
 
     @Test
     fun dialog_light() = screen("dialog_light", SyzygyTheme.default) { Dialog() }

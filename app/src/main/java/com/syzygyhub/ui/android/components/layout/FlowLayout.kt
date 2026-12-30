@@ -3,6 +3,7 @@ package com.syzygyhub.ui.android.components.layout
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import com.syzygyhub.ui.android.theme.SyzygyTheme
@@ -27,6 +28,8 @@ fun FlowLayout(
             modifier = modifier,
             horizontalArrangement = Arrangement.spacedBy(horizontalSpacing),
             verticalArrangement = Arrangement.spacedBy(verticalSpacing),
+            // Items of different heights, such as chips with and without a button, share a middle line.
+            itemVerticalAlignment = Alignment.CenterVertically,
         ) {
             content()
         }

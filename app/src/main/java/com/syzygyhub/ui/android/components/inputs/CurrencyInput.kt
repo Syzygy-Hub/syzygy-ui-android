@@ -13,6 +13,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.syzygyhub.ui.android.components.layout.FieldLabel
 import com.syzygyhub.ui.android.theme.SyzygyTheme
 import com.syzygyhub.ui.android.theme.Themed
 import java.text.NumberFormat
@@ -66,7 +67,7 @@ fun CurrencyInput(
                 text = result.text
                 onValueChange(result.value)
             },
-            label = { Text(label) },
+            label = { FieldLabel(label) },
             singleLine = true,
             enabled = enabled,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
