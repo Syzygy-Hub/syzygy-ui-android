@@ -57,6 +57,14 @@ android {
     }
 }
 
+kotlin {
+    coreLibrariesVersion = "2.2.10"
+    compilerOptions {
+        languageVersion.set(org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_2)
+        apiVersion.set(org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_2)
+    }
+}
+
 dependencies {
     // api(): Foundation types appear in the public API.
     api(libs.syzygy.foundation)
