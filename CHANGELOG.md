@@ -23,6 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `SyzygyStateStrings` for the new text, provided through `LocalSyzygyStateStrings`
 
 ### Changed
+- Built with Kotlin 2.4.21; apps on Kotlin 2.2 or later still compile
 - UI depends on Foundation (3.5.0 or later) again
 - `PhoneInput` shows the number grouped for the chosen country while it is not focused; the values it reports are unchanged
 - `LazyImageView` loads `http` and `https` only, including after redirects, in 15 seconds and 10 MB at most. Other address kinds, such as `file:`, `content:` and `data:`, no longer load and show the fallback

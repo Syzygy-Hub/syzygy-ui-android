@@ -35,7 +35,7 @@ Full ecosystem architecture: [ecosystem-fragment.md](https://github.com/Syzygy-H
 ## Requirements
 
 - Android API 29+
-- Kotlin 2.x
+- Kotlin 2.2+
 - Jetpack Compose
 
 ## Installation
