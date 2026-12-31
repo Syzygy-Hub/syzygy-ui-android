@@ -22,7 +22,7 @@ syzygy-ui-android is the design system for Syzygy Android apps: themes with ligh
 
 ### Ecosystem
 
-`syzygy-ui-android` is the design system layer. It depends on Syzygy Foundation only (3.5.0 or later) and is usable without adopting Core, Services or AI.
+`syzygy-ui-android` is the design system layer. It depends on Syzygy Foundation only (3.5.7 or later) and is usable without adopting Core, Services or AI.
 
 Full ecosystem architecture: [ecosystem-fragment.md](https://github.com/Syzygy-Hub/.github/blob/main/docs/ecosystem-fragment.md)
 

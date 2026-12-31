@@ -12,7 +12,7 @@ kotlinxCoroutinesTest = "1.9.0"
 ktlintCli = "1.5.0"
 robolectric = "4.16.1"
 roborazzi = "1.64.0"
-syzygyFoundation = "3.5.0"
+syzygyFoundation = "3.5.7"
 
 [libraries]
 syzygy-foundation = { group = "com.github.Syzygy-Hub", name = "syzygy-foundation-android", version.ref = "syzygyFoundation" }
