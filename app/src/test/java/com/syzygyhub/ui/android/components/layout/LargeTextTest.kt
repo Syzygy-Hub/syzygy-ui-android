@@ -66,7 +66,9 @@ class LargeTextTest {
         return results.single()
     }
 
-    private fun fontSize(text: String) = layoutOf(text).layoutInput.style.fontSize.value
+    private fun fontSize(text: String) =
+        layoutOf(text)
+            .layoutInput.style.fontSize.value
 
     @Test
     fun a_title_beside_an_action_keeps_its_words_whole() {
@@ -104,7 +106,13 @@ class LargeTextTest {
     @Test
     fun a_segment_is_as_tall_as_its_fitted_text() {
         show { SegmentedControl(listOf("System", "Light", "Dark"), "System", {}, { it }) }
-        val heights = listOf("System", "Light", "Dark").map { compose.onNodeWithText(it).getUnclippedBoundsInRoot().height.value }
+        val heights =
+            listOf("System", "Light", "Dark").map {
+                compose
+                    .onNodeWithText(it)
+                    .getUnclippedBoundsInRoot()
+                    .height.value
+            }
         heights.forEach { assertEquals(heights.first(), it, 1f) }
     }
 
@@ -174,7 +182,10 @@ class LargeTextTest {
     @Test
     fun timeline_titles_line_up_with_and_without_icons() {
         show { Timeline(listOf(TimelineItem("Ordered", icon = Icons.Filled.Home), TimelineItem("Shipped"))) }
-        val lefts = listOf("Ordered", "Shipped").map { compose.onNodeWithText(it, useUnmergedTree = true).getUnclippedBoundsInRoot().left }
+        val lefts =
+            listOf("Ordered", "Shipped").map {
+                compose.onNodeWithText(it, useUnmergedTree = true).getUnclippedBoundsInRoot().left
+            }
         assertEquals(lefts[0].value, lefts[1].value, 0.5f)
     }
 }

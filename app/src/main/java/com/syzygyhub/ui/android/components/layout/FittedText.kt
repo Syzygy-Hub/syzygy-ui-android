@@ -70,7 +70,9 @@ internal fun FieldLabel(text: String) {
 }
 
 /** The largest size, from [largest] down, at which no word is broken. */
-private data class WholeWords(val largest: TextUnit) : TextAutoSize {
+private data class WholeWords(
+    val largest: TextUnit
+) : TextAutoSize {
     override fun TextAutoSizeLayoutScope.getFontSize(
         constraints: Constraints,
         text: AnnotatedString,

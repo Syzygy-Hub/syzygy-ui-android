@@ -222,7 +222,12 @@ class SnapshotTest {
             SectionHeader(title = "Notifications", actionLabel = "Reset all", onActionClick = {})
             SegmentedControl(listOf("System", "Light", "Dark"), "Light", {}, { it })
             PhoneInput(DefaultPhoneCountries.first(), "9876543210", {}, {})
-            CurrencyInput(label = "Monthly spending limit for all", value = 12.0, onValueChange = {}, locale = Locale.US)
+            CurrencyInput(
+                label = "Monthly spending limit for all",
+                value = 12.0,
+                onValueChange = {},
+                locale = Locale.US
+            )
             LabeledDivider("Or continue with another account")
             FlowLayout {
                 Chip(text = "Kotlin")
