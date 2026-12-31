@@ -5,6 +5,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import com.syzygyhub.ui.android.components.layout.FieldLabel
 import com.syzygyhub.ui.android.theme.SyzygyTheme
 import com.syzygyhub.ui.android.theme.Themed
 
@@ -25,7 +26,7 @@ fun TextArea(
         OutlinedTextField(
             value = value,
             onValueChange = onValueChange,
-            label = { Text(label) },
+            label = { FieldLabel(label) },
             modifier = modifier.fillMaxWidth(),
             enabled = enabled,
             isError = errorMessage != null,

@@ -92,15 +92,21 @@ internal fun formatCurrencyInput(
 
 private const val MAX_PHONE_DIGITS = 15
 
+/** Every Unicode decimal digit in [text] as an ASCII one, in order. Superscripts are not digits. */
+internal fun asciiDigits(text: String): String =
+    buildString {
+        var index = 0
+        while (index < text.length) {
+            val codePoint = text.codePointAt(index)
+            if (Character.isDigit(codePoint)) append(Character.digit(codePoint, 10))
+            index += Character.charCount(codePoint)
+        }
+    }
+
 /** Keeps one leading "+" and up to 15 digits (converted to ASCII). Empty when nothing is left. */
 fun sanitizePhoneNumber(typed: String): String {
     val plus = typed.trimStart { !it.isDigit() && it != '+' }.startsWith('+')
-    val digits =
-        typed
-            .filter { it.isDigit() }
-            .take(MAX_PHONE_DIGITS)
-            .map { Character.digit(it, 10) }
-            .joinToString("")
+    val digits = asciiDigits(typed).take(MAX_PHONE_DIGITS)
     return if (plus) "+$digits" else digits
 }
 

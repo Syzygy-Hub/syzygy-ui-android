@@ -9,6 +9,40 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [3.5.7] - 2026-12-31
+
+### Added
+- `FormField(label, value, rules, ...)` checks Foundation `ValidationRule`s and shows the first message once the value changes or `showErrors` is set; `validationMessages`
+- `ErrorStateView(error, ...)` for a `SyzygyError`, with retry only for retryable errors
+- `NetworkStatusBanner(provider, ...)` for a Foundation `ConnectivityProvider`
+- `LoadStateView` for `LoadState`, and `PagedList` for `LoadState<Page<T>>`
+- `SyzygyDateFormatter` (Foundation `DateFormatting`), `FormattedDateText`, and `DatePickerField` with a formatter and style
+- Every button and `BackButton` can take a `trackingName`, logger and analytics provider
+- `LazyImageView` can take a logger and analytics provider for failed loads
+- `formatPhoneNumber(number)` and `formatPhoneNumber(number, dialCode)`
+- `SyzygyStateStrings` for the new text, provided through `LocalSyzygyStateStrings`
+
+### Changed
+- Built with Kotlin 2.4.21; apps on Kotlin 2.2 or later still compile
+- UI depends on Foundation (3.5.7 or later) again
+- `PhoneInput` shows the number grouped for the chosen country while it is not focused; the values it reports are unchanged
+- `LazyImageView` loads `http` and `https` only, including after redirects, in 15 seconds and 10 MB at most. Other address kinds, such as `file:`, `content:` and `data:`, no longer load and show the fallback
+- A failed load is reported as `network` or `redirect` for network failures and refused or too many redirects; an HTTP status error is not retried; the host is reported without IPv6 brackets
+- The `LoadStateView` notice above a value has a retry button for retryable errors
+- `formatPhoneNumber(number)` counts any Unicode decimal digit and shows it as ASCII, returns a number starting with "+" or the full-width plus unchanged, and gives an empty string for text with no digits
+- An explicit `FormField` error of `""` counts as none
+
+### Fixed
+- In very large text, titles in `AppBar` and `SectionHeader` and the labels of `SegmentedControl` no longer break in the middle of a word: they shrink as far as needed, never below their normal size, and a `SectionHeader` action moves below a title it does not fit beside
+- In very large text, `PhoneInput` puts the country code above the number, so neither is cut off
+- A long field label stays on one line, so it no longer covers the value
+- `LabeledDivider` keeps its lines beside a long label
+- `Chip` has the same height with and without a remove button, and `FlowLayout` centers items of different heights
+- `Timeline` dots are centered on the title, and titles line up when only some items have an icon
+- `Popover` has a thin border, and the ring of a selected `ColorSwatch` has a gap, so both can be seen in light mode
+
+---
+
 ## [3.5.0] - 2026-12-25
 
 ### Changed (Breaking)
@@ -204,6 +238,9 @@ No CI/lint carry-over fixes were needed for this release — Android's ktlint se
 
 - Initial release.
 
+[Unreleased]: https://github.com/Syzygy-Hub/syzygy-ui-android/compare/3.5.7...HEAD
+[3.5.7]: https://github.com/Syzygy-Hub/syzygy-ui-android/compare/3.5.0...3.5.7
+[3.5.0]: https://github.com/Syzygy-Hub/syzygy-ui-android/compare/3.0.0...3.5.0
 [3.0.0]: https://github.com/Syzygy-Hub/syzygy-ui-android/compare/2.5.0...3.0.0
 [2.5.0]: https://github.com/Syzygy-Hub/syzygy-ui-android/compare/2.4.0...2.5.0
 [2.4.0]: https://github.com/Syzygy-Hub/syzygy-ui-android/compare/2.3.0...2.4.0

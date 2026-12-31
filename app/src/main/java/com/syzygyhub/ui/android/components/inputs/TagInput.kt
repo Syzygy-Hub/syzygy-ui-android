@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -17,6 +16,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.ImeAction
 import com.syzygyhub.ui.android.components.display.Chip
+import com.syzygyhub.ui.android.components.layout.FieldLabel
 import com.syzygyhub.ui.android.theme.SyzygyTheme
 import com.syzygyhub.ui.android.theme.Themed
 
@@ -47,7 +47,7 @@ fun TagInput(
             OutlinedTextField(
                 value = draft,
                 onValueChange = { draft = it },
-                label = { Text(label ?: theme.strings.addTag) },
+                label = { FieldLabel(label ?: theme.strings.addTag) },
                 modifier =
                     Modifier
                         .fillMaxWidth()

@@ -9,7 +9,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.offset
 import com.syzygyhub.ui.android.components.display.DividerLine
 import com.syzygyhub.ui.android.theme.SyzygyTheme
 import com.syzygyhub.ui.android.theme.Themed
@@ -18,6 +21,14 @@ import com.syzygyhub.ui.android.theme.Themed
 enum class LabeledDividerAlignment { LEADING, CENTER, TRAILING }
 
 private val LeadingLineWidth = 24.dp
+
+/** Keeps a long label from pushing the lines out, by wrapping it earlier. */
+private fun Modifier.leaveRoomForLines(): Modifier =
+    layout { measurable, constraints ->
+        val lines = 2 * LeadingLineWidth.roundToPx()
+        val label = measurable.measure(constraints.copy(minWidth = 0).offset(horizontal = -lines))
+        layout(label.width, label.height) { label.placeRelative(0, 0) }
+    }
 
 /**
  * A horizontal [DividerLine] broken by a centered (or leading/trailing) text
@@ -42,7 +53,8 @@ fun LabeledDivider(
                     Text(
                         text = label,
                         style = MaterialTheme.typography.labelMedium,
-                        modifier = Modifier.padding(horizontal = theme.spacing.sm)
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.leaveRoomForLines().padding(horizontal = theme.spacing.sm),
                     )
                     DividerLine(modifier = Modifier.weight(1f))
                 }
@@ -51,7 +63,8 @@ fun LabeledDivider(
                     Text(
                         text = label,
                         style = MaterialTheme.typography.labelMedium,
-                        modifier = Modifier.padding(horizontal = theme.spacing.sm)
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.leaveRoomForLines().padding(horizontal = theme.spacing.sm),
                     )
                     DividerLine(modifier = Modifier.weight(1f))
                 }
@@ -60,7 +73,8 @@ fun LabeledDivider(
                     Text(
                         text = label,
                         style = MaterialTheme.typography.labelMedium,
-                        modifier = Modifier.padding(horizontal = theme.spacing.sm)
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.leaveRoomForLines().padding(horizontal = theme.spacing.sm),
                     )
                     DividerLine(modifier = Modifier.width(LeadingLineWidth))
                 }

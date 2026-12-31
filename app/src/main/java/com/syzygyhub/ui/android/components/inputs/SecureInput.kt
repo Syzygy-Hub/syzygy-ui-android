@@ -23,6 +23,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
+import com.syzygyhub.ui.android.components.layout.FieldLabel
 import com.syzygyhub.ui.android.theme.SyzygyTheme
 import com.syzygyhub.ui.android.theme.Themed
 
@@ -46,7 +47,7 @@ fun SecureInput(
             OutlinedTextField(
                 value = value,
                 onValueChange = onValueChange,
-                label = { Text(label) },
+                label = { FieldLabel(label) },
                 modifier =
                     Modifier
                         .fillMaxWidth()

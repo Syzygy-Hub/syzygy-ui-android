@@ -1,6 +1,7 @@
 package com.syzygyhub.ui.android.components.display
 
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
@@ -38,6 +39,8 @@ fun Chip(
         Row(
             modifier =
                 modifier
+                    // Both kinds of chip have a pill of the same height.
+                    .heightIn(min = pillHeight)
                     .drawBehind {
                         // A removable chip is 48dp tall for its button, but the pill keeps the usual height.
                         val height = if (onRemove == null) size.height else minOf(size.height, pillHeight.toPx())

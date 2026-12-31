@@ -16,6 +16,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ApplicationProvider
+import com.syzygyhub.ui.android.ImageServer
 import com.syzygyhub.ui.android.components.display.Accordion
 import com.syzygyhub.ui.android.components.display.AccordionSection
 import com.syzygyhub.ui.android.components.display.LazyImageView
@@ -26,6 +27,7 @@ import com.syzygyhub.ui.android.components.feedback.NetworkStatusBanner
 import com.syzygyhub.ui.android.components.feedback.ProgressBar
 import com.syzygyhub.ui.android.components.navigation.PagerView
 import com.syzygyhub.ui.android.components.navigation.SideMenu
+import com.syzygyhub.ui.android.head
 import com.syzygyhub.ui.android.theme.SyzygyStrings
 import com.syzygyhub.ui.android.theme.SyzygyTheme
 import com.syzygyhub.ui.android.theme.SyzygyThemeProvider
@@ -36,7 +38,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.shadows.ShadowDialog
-import java.io.File
+import java.io.ByteArrayOutputStream
 
 @RunWith(RobolectricTestRunner::class)
 class OverlayBehaviourTest {
@@ -217,11 +219,19 @@ class OverlayBehaviourTest {
 
     @Test
     fun image_loads_after_the_url_changes_from_a_failing_one() {
-        val good = File(context.cacheDir, "good.png")
-        good.outputStream().use {
-            Bitmap.createBitmap(4, 4, Bitmap.Config.ARGB_8888).compress(Bitmap.CompressFormat.PNG, 100, it)
-        }
-        var url by mutableStateOf(File(context.cacheDir, "missing.png").toURI().toString())
+        val png = ByteArrayOutputStream()
+        Bitmap.createBitmap(4, 4, Bitmap.Config.ARGB_8888).compress(Bitmap.CompressFormat.PNG, 100, png)
+        // Only http and https load since 3.5.7, so the images come from a local server.
+        val server =
+            ImageServer { path, out ->
+                if (path == "/good.png") {
+                    out.head("200 OK")
+                    out.write(png.toByteArray())
+                } else {
+                    out.head("404 Not Found")
+                }
+            }
+        var url by mutableStateOf("${server.base}/missing.png")
         compose.setContent { LazyImageView(url = url, contentDescription = "Logo") }
         compose.waitUntil(5_000) {
             compose
@@ -231,7 +241,7 @@ class OverlayBehaviourTest {
                 ).fetchSemanticsNodes()
                 .isNotEmpty()
         }
-        url = good.toURI().toString()
+        url = "${server.base}/good.png"
         compose.waitUntil(5_000) {
             compose
                 .onAllNodes(
@@ -240,5 +250,6 @@ class OverlayBehaviourTest {
                 ).fetchSemanticsNodes()
                 .isNotEmpty()
         }
+        server.close()
     }
 }

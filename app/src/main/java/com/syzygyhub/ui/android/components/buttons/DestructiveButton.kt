@@ -11,8 +11,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.syzygyhub.foundation.contracts.analytics.AnalyticsProvider
+import com.syzygyhub.foundation.contracts.logging.LoggerProtocol
 import com.syzygyhub.ui.android.theme.SyzygyTheme
 import com.syzygyhub.ui.android.theme.Themed
+import com.syzygyhub.ui.android.tracking.tracked
 
 private val MinTouchTarget = 48.dp
 
@@ -43,4 +46,27 @@ fun DestructiveButton(
             Text(text = text)
         }
     }
+}
+
+/** [DestructiveButton] that records each tap as [trackingName] with the [logger] and [analytics] you pass. */
+@Composable
+fun DestructiveButton(
+    text: String,
+    onClick: () -> Unit,
+    trackingName: String?,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    contentDescription: String? = null,
+    logger: LoggerProtocol? = null,
+    analytics: AnalyticsProvider? = null,
+    theme: SyzygyTheme? = null,
+) {
+    DestructiveButton(
+        text = text,
+        onClick = tracked(trackingName, logger, analytics, onClick),
+        modifier = modifier,
+        enabled = enabled,
+        contentDescription = contentDescription,
+        theme = theme,
+    )
 }

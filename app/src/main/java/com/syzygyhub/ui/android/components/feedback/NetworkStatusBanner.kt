@@ -15,7 +15,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -25,6 +27,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import com.syzygyhub.foundation.contracts.connectivity.ConnectivityProvider
+import com.syzygyhub.foundation.contracts.connectivity.ConnectivityState
 import com.syzygyhub.ui.android.theme.SyzygyTheme
 import com.syzygyhub.ui.android.theme.Themed
 
@@ -109,5 +113,29 @@ fun NetworkStatusBanner(
                 )
             }
         }
+    }
+}
+
+/**
+ * A [NetworkStatusBanner] driven by a Foundation [ConnectivityProvider]: shown only while it reports
+ * disconnected, never while unknown. The provider stays yours; the banner does not dispose it.
+ */
+@Composable
+fun NetworkStatusBanner(
+    provider: ConnectivityProvider,
+    modifier: Modifier = Modifier,
+    alignment: NetworkBannerAlignment = NetworkBannerAlignment.TOP,
+    message: String? = null,
+    theme: SyzygyTheme? = null,
+) {
+    key(provider) {
+        val state by provider.state.collectAsState()
+        NetworkStatusBanner(
+            modifier = modifier,
+            alignment = alignment,
+            isOnline = state != ConnectivityState.DISCONNECTED,
+            message = message,
+            theme = theme,
+        )
     }
 }

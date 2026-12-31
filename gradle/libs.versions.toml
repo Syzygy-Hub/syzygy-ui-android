@@ -5,15 +5,17 @@ junit = "4.13.2"
 junitVersion = "1.3.0"
 espressoCore = "3.7.0"
 activityCompose = "1.13.0"
-kotlin = "2.2.10"
+kotlin = "2.4.21"
 composeBom = "2026.02.01"
 ktlint = "12.1.1"
 kotlinxCoroutinesTest = "1.9.0"
 ktlintCli = "1.5.0"
 robolectric = "4.16.1"
 roborazzi = "1.64.0"
+syzygyFoundation = "3.5.7"
 
 [libraries]
+syzygy-foundation = { group = "com.github.Syzygy-Hub", name = "syzygy-foundation-android", version.ref = "syzygyFoundation" }
 robolectric = { group = "org.robolectric", name = "robolectric", version.ref = "robolectric" }
 roborazzi = { group = "io.github.takahirom.roborazzi", name = "roborazzi", version.ref = "roborazzi" }
 roborazzi-compose = { group = "io.github.takahirom.roborazzi", name = "roborazzi-compose", version.ref = "roborazzi" }

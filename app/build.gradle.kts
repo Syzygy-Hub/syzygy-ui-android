@@ -5,6 +5,9 @@ plugins {
     id("maven-publish")
 }
 
+// Single canonical version source — bump only this value on each release.
+val syzygyVersion = "3.5.7"
+
 android {
     namespace = "com.syzygyhub.ui.android"
     compileSdk {
@@ -29,6 +32,8 @@ android {
                 it.systemProperty("roborazzi.test.record", record.toString())
                 it.systemProperty("roborazzi.test.verify", (!record).toString())
                 it.maxHeapSize = "2g"
+                // The version test reads these files, so a change to them must re-run tests.
+                it.inputs.files("../syzygy.yml", "build.gradle.kts")
             }
         }
     }
@@ -52,7 +57,17 @@ android {
     }
 }
 
+kotlin {
+    coreLibrariesVersion = "2.2.10"
+    compilerOptions {
+        languageVersion.set(org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_2)
+        apiVersion.set(org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_2)
+    }
+}
+
 dependencies {
+    // api(): Foundation types appear in the public API.
+    api(libs.syzygy.foundation)
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.compose.material.icons.extended)
@@ -93,7 +108,7 @@ afterEvaluate {
                 from(components["release"])
                 groupId = "com.github.Syzygy-Hub"
                 artifactId = "syzygy-ui-android"
-                version = "3.5.0"
+                version = syzygyVersion
             }
         }
     }
